@@ -1,1 +1,1 @@
-Welcome to the HLib wiki!
+Welcome to the HLib documentation!
