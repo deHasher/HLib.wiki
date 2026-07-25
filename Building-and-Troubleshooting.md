@@ -76,8 +76,7 @@ GitHub Actions собирает проект на Temurin 21, создаёт и�
 
 ## Ограничения, которые важно учитывать
 
-- Paper loader ниже 1.21 не поддерживает `paper-plugin.yml` HLib; совместимость через classic Bukkit/Spigot loader отдельно не подтверждена.
-- Folia region scheduler не используется; совместимость с Folia не заявляется.
+- Folia region scheduler не используется.
 - Общий Scheduler facade предоставляет только async-методы; Bukkit sync API находится в `Scheduler.Bukkit`.
 - HLib содержит много глобального static state. Избегайте повторной инициализации и очищайте созданные вами задачи/подписки.
 - `Requestor` корректно планирует срок практически только с `TimeUnit.SECONDS`.
