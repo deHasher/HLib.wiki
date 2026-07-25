@@ -221,8 +221,8 @@ String materialName = Translator.getMaterialName(Material.DIAMOND, player);
 |---|---|
 | `Reflections` | загрузка собственного versioned NMS bridge |
 | `Requestor` | временные запросы; корректно используйте только `TimeUnit.SECONDS` |
-| `Performance` | HCore-ориентированные метрики через Redis и Spark |
-| `Variables` | HCore-ориентированные переменные из MySQL |
+| `Performance` | метрики через Redis и Spark |
+| `Variables` | переменные из MySQL |
 | `StringRepairer` | удаление bidi и RTL-диапазонов; не для multilingual chat |
 | `Console` | упрощённый Bukkit sender с безусловными правами, не полная консоль |
 
