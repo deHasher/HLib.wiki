@@ -5,12 +5,9 @@
 ## 1. Проверьте окружение
 
 - Для актуальной сборки используйте Java 21.
-- Для Paper ориентируйтесь на API 1.21, указанный в `paper-plugin.yml` HLib.
-- Для Velocity HLib 5.13 собран с API 3.4.0-SNAPSHOT.
-- У сервера должен быть исходящий HTTPS-доступ к `api.dehasher.net` и DNS-доступ для проверки служебных режимов.
+- Для Paper ориентируйтесь на версию от 1.16.5.
 
-JAR имеет bytecode 17, однако CI проекта и актуальная среда Paper 1.21 используют JDK 21. Paper loader ниже 1.21 не поддержит дескриптор HLib с `api-version: 1.21`; совместимость через classic Bukkit/Spigot loader отдельно не подтверждена.
-
+JAR имеет bytecode 17, однако CI проекта и актуальная среда Paper 1.21 используют JDK 21.
 ## 2. Установите HLib
 
 1. Скачайте [последний HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar).
@@ -18,7 +15,7 @@ JAR имеет bytecode 17, однако CI проекта и актуальна
 3. Полностью перезапустите платформу.
 4. На Paper выполните `/plugins`, на Velocity — `/velocity plugins`.
 
-На любой ОС, кроме Windows, HLib проверяет обновление до загрузки конфигурации. Если `https://api.dehasher.net/plugins` недоступен, текущая реализация завершает работу всей платформы. Если найдена новая версия, HLib скачивает её поверх текущего JAR и тоже завершает платформу для последующего перезапуска. Флага отключения этой проверки в конфигурации нет.
+На любой ОС, кроме Windows, HLib проверяет обновление до загрузки конфигурации. Если `https://api.dehasher.net/plugins` недоступен, текущая реализация завершает работу всей платформы. Если найдена новая версия, HLib скачивает её поверх текущего JAR и тоже завершает платформу для последующего перезапуска. 
 
 ## 3. Подключите JAR к сборке
 
@@ -43,25 +40,6 @@ dependencies {
 ```
 
 HLib не имеет официальных Maven-координат. `compileOnly` здесь принципиален: библиотека уже будет загружена платформой как отдельный плагин.
-
-### Локальная установка для Maven
-
-Следующие координаты являются только локальными и создаются этой командой на машине разработчика:
-
-```shell
-mvn install:install-file -Dfile=libs/HLib.jar -DgroupId=net.dehasher -DartifactId=hlib -Dversion=5.13 -Dpackaging=jar
-```
-
-### Файл `pom.xml`
-
-```xml
-<dependency>
-	<groupId>net.dehasher</groupId>
-	<artifactId>hlib</artifactId>
-	<version>5.13</version>
-	<scope>provided</scope>
-</dependency>
-```
 
 ## 4. Объявите зависимость плагина
 
@@ -136,10 +114,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 public final class JoinListener implements Listener {
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
-		Informer.send(
-			event.getPlayer(),
-			Informer.component("&aHLib подключён. {#ffaa00>}Добро пожаловать!{#ff55ff<}")
-		);
+		Informer.send(event.getPlayer(), "&aHLib подключён. {#ffaa00>}Добро пожаловать!{#ff55ff<}");
 	}
 }
 ```
@@ -161,7 +136,7 @@ public final class VelocityMessages {
 }
 ```
 
-Строка, отправленная игроку Velocity, направляется через канал `hlib:main`. HLib создаёт идентификатор этого канала, но не регистрирует канал и не содержит backend listener. `Component` отправляется напрямую и является надёжным вариантом.
+Строка, отправленная игроку Velocity, направляется через канал `hlib:main`. HLib создаёт идентификатор этого канала, но не регистрирует канал и не содержит backend listener. `Component` отправляется напрямую и является надёжным вариантом. Для отправки сообщений с Velocity на серверах Paper должен быть установлен HLib.
 
 ## 7. Подключайте только нужные дополнения
 
