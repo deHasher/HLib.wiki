@@ -132,8 +132,7 @@ Cooldowner.start(key, Cooldowner.Type.COMMAND, 10L);
 
 ## Предметы
 
-`ItemBuilder` — Bukkit-only API. В текущей реализации `build()` и `build(Player)` напрямую вызывают PlaceholderAPI, поэтому PlaceholderAPI должен быть установлен даже для обычного материала.
-
+`ItemBuilder` — Bukkit-only API.
 ```java
 ItemStack item = new ItemBuilder()
 	.setMaterial(Material.DIAMOND)
