@@ -181,15 +181,3 @@ subscriberExecutor.shutdown();
 ```
 
 Все `Redis.PubSub` хранятся в одном глобальном set и не удаляются автоматически. Shutdown одного Redis вызывает unsubscribe для активных subscribers всех экземпляров; предпочтительно иметь один общий Redis instance.
-
-## HCore-ориентированные DB-классы
-
-| Класс | Назначение | Почему не является общим API |
-|---|---|---|
-| `Table` | DDL таблиц `hcore_*`, индексов и foreign keys | схема жёстко зафиксирована и частично MariaDB-specific |
-| `HPlayer` | DB id и глобальный cache игроков | требует таблицу `hcore_player` и глобальный MySQL |
-| `Variables` | placeholders из `hcore_variable` | синхронное чтение и HCore naming |
-| `LogController` | batch логов chat/command/sign/packet/AI | фиксированные таблицы; записи теряются при неудачном batch |
-| `Performance` | метрики нескольких серверов через Redis | зависит от HCore channel conventions и Spark |
-
-Для независимого плагина используйте `MySQL`, `MySQL.Query`, собственный `MySQLTable` и `Redis`, а HCore-ориентированные модели оставьте внутренней экосистеме HLib.
