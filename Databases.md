@@ -2,7 +2,17 @@
 
 HLib включает HikariCP, MySQL Connector/J, MariaDB driver, Jedis и Commons Pool. Эти библиотеки уже находятся в `HLib.jar`, поэтому отдельное встраивание в ваш plugin JAR не требуется.
 
+| Библиотека | Версия в сборке |
+|---|---|
+| HikariCP | `4.0.3` |
+| MySQL Connector/J | `8.0.31` |
+| MariaDB Connector/J | `3.1.4` |
+| Jedis | `4.2.2` |
+| Commons Pool | `2.11.1` |
+
 Все DB-вызовы HLib синхронные. Планирование вне main thread — ответственность вызывающего кода.
+
+HLib сам не открывает SQL- или Redis-подключения. Их создаёт и настраивает использующий библиотеку плагин; для обычных утилит база данных не нужна.
 
 ## MySQL и MariaDB
 
@@ -46,6 +56,8 @@ if (!mysql.isEnabled()) {
 ```java
 Tools.setMysqlInstance(mysql);
 ```
+
+Это один глобальный пул HLib. Не заменяйте чужое подключение, если нескольким плагинам нужен общий доступ. Для собственных таблиц можно хранить `MySQL` локально и вообще не регистрировать его в `Tools`.
 
 ## Prepared query
 
@@ -112,8 +124,23 @@ public enum Tables implements MySQLTable {
 ```
 
 ```java
-mysql.query(Tables.PLAYER_TAGS).execute();
+mysql.query(Tables.PLAYER_TAGS).setQuiet(false).execute();
 ```
+
+Overload `query(MySQLTable)` включает quiet-режим автоматически. `setQuiet(false)` нужен, чтобы ошибка DDL была видна в логе и `execute()` вернул `false`.
+
+## SQL-модели HLib
+
+При использовании встроенных моделей после регистрации глобального пула отдельно инициализируйте нужные таблицы:
+
+```java
+Scheduler.doAsync(HPlayer::initMySQL);
+Cooldowner.initMySQL();
+```
+
+`HPlayer.initMySQL()` синхронно создаёт и загружает `hlib_player`; поэтому в примере он запускается вне main thread. `Cooldowner.initMySQL()` сам планирует асинхронную загрузку `hlib_cooldown`. Не используйте эти подсистемы до завершения их загрузки; единого callback готовности нет.
+
+`HPlayer.createHPlayer(name)` создаёт запись или получает её из кэша/SQL, а `getHPlayer(name)` и `getHPlayer(id)` читают только кэш и могут вернуть `null`. Вызывать `initMySQL()` повторно для заполненного кэша нельзя: повторяющиеся ID и имена приводят к исключению. HLib не регистрирует обработчики входа игроков для заполнения модели — это делает использующий её плагин.
 
 ## Ограничения MySQL API
 
@@ -181,3 +208,5 @@ subscriberExecutor.shutdown();
 ```
 
 Все `Redis.PubSub` хранятся в одном глобальном set и не удаляются автоматически. Shutdown одного Redis вызывает unsubscribe для активных subscribers всех экземпляров; предпочтительно иметь один общий Redis instance.
+
+На Bukkit HLib закрывает зарегистрированные глобальные SQL/Redis-пулы при собственном отключении. На Velocity такого закрытия в entrypoint нет; владелец подключений должен закрывать их сам. Отдельные, не зарегистрированные в `Tools` экземпляры всегда закрывает их владелец.

@@ -16,7 +16,7 @@ if (Plugin.WORLD_GUARD.isEnabled()) {
 }
 ```
 
-`Plugin.isEnabled()` кэширует первый результат навсегда. Не вызывайте его из static initializer или до `onEnable`/`ProxyInitializeEvent`.
+`Plugin.isEnabled()` кэширует первый результат навсегда. На Bukkit он проверяет наличие плагина в менеджере, а не его текущее состояние `isEnabled()`. Не вызывайте его из static initializer или до завершения загрузки зависимостей; при необходимости дополнительно проверьте `Bukkit.getPluginManager().isPluginEnabled(...)`. Hot reload сторонних плагинов этот кэш не учитывает.
 
 Если исходный код импортирует типы стороннего API, добавьте это API как `compileOnly` и в свой build. HLib не экспортирует compile-only JAR автоматически.
 
@@ -37,7 +37,7 @@ if (Plugin.WORLD_GUARD.isEnabled()) {
 | `LiteBansHook` | LiteBans | ban, mute, warn и kick entries | запросы используют `ANY_SERVER_SCOPE` |
 | `LuckPermsHook` | LuckPerms | permissions, expiry, prefix/suffix, groups | sync lookup блокирует; setPrefix/setSuffix удаляет все старые meta nodes |
 | `NexoHook` | Nexo | custom item, model, permission и item config | config перечитывается с диска; Paper manifest HLib не объявляет Nexo |
-| `PlaceholderAPIHook` | PlaceholderAPI | замена placeholders | прямой вызов без guard |
+| `PlaceholderAPIHook` | PlaceholderAPI, опционально | замена placeholders в строке или списке | без плагина возвращает вход без изменений |
 | `PlasmoVoiceHook` | Plasmo Voice | только permission-константа | полноценной API-интеграции нет |
 | `ProtocolLibHook` | ProtocolLib | listeners, fake armor stand, wrappers | low-level и version-sensitive; см. [Пакеты](Packets) |
 | `SparkHook` | spark | CPU, TPS и MSPT | TPS/MSPT только Bukkit; `-1` означает недоступность |
@@ -46,6 +46,33 @@ if (Plugin.WORLD_GUARD.isEnabled()) {
 | `VaultHook` | Vault и economy provider | доступ к `Economy` | provider захватывается один раз при загрузке класса |
 | `WorldEditHook` | WorldEdit/FAWE | selection и vertical expand | `expandVert` подавляет ошибки |
 | `WorldGuardHook` | WorldGuard | regions, flags, build, owner/member, bypass | часть методов не проверяет отсутствующий RegionManager |
+
+## Версии API в сборке
+
+Значения берутся из `gradle.properties`. Это версии compile-only API, а не гарантия совместимости со всеми версиями Minecraft или самого плагина.
+
+| API | Версия |
+|---|---|
+| PlaceholderAPI | `2.11.6` |
+| Vault | `1.7.1` |
+| LuckPerms | `5.4` |
+| WorldGuard | `7.0.0` |
+| LibsDisguises | `11.0.13` |
+| LiteBans | `0.5.0` |
+| spark | `0.1-SNAPSHOT` |
+
+Часть API подключена из локальных JAR в `libs`; у таких зависимостей нет отдельного параметра версии в `gradle.properties`.
+
+## PlaceholderAPI
+
+```java
+String message = PlaceholderAPIHook.setPlaceholders(player, "&aИгрок: %player_name%");
+Informer.send(player, Informer.component(message));
+```
+
+Hook проверяет `Plugin.PLACEHOLDER_API.isEnabled()` до обращения к PlaceholderAPI. Если плагин отсутствует, исходная строка или список возвращается без изменений. Поэтому обычные `ItemBuilder`, строковые сообщения, title и action bar в `Informer` могут работать без PlaceholderAPI; незаменённые `%...%` при этом сохраняются в тексте.
+
+Расширения placeholders устанавливаются отдельно. Для корректного порядка загрузки объявляйте используемую интеграцию в descriptor своего плагина; на Paper также обеспечьте доступ к её classpath.
 
 ## LuckPerms
 

@@ -5,11 +5,14 @@
 ### Требования
 
 - Git.
-- JDK 21 для полного build: локальный compile-only JAR Nexo имеет class file version 65, и CI также использует Java 21.
+- JDK 25 для сборки, как в CI. Локальные compile-only JAR Velocity и Nexo содержат классы с bytecode новее Java 17.
+- JDK 21, доступный Gradle toolchains, для Checkstyle при полном `build`.
 - Доступ к Maven Central, PaperMC и репозиториям optional API.
 - Локальные compile-only JAR из каталога `libs/`, уже присутствующие в репозитории.
 
-Исходники компилируются с `sourceCompatibility` и `targetCompatibility` Java 17, а compile dependency проекта зафиксирована на Paper API `1.17-R0.1-SNAPSHOT`. Paper descriptor при этом объявляет API `1.21`. Готовый HLib имеет bytecode 17, но полная сборка этого репозитория на JDK 17 не проходит из-за Java 21 bytecode локальной Nexo-зависимости.
+Версии Java берутся из `gradle.properties`: `java_version_target=17`, `java_version_build=25` и `java_version_checkstyle=21`. Собственные классы HLib компилируются с `sourceCompatibility` и `targetCompatibility` Java 17; это не гарантия, что все включённые библиотеки и сторонние плагины имеют такой же bytecode.
+
+Paper compile dependency: `1.17-R0.1-SNAPSHOT`. Дескрипторы объявляют Paper API `1.21` и Bukkit API `1.16`. Velocity API для компиляции берётся из `libs/Velocity.jar`, версия annotation processor — `4.2.1-SNAPSHOT`.
 
 ### Windows
 
@@ -40,19 +43,22 @@ Paper, Velocity, ProtocolLib и API hook-плагинов являются `comp
 
 ## Проверки проекта
 
-Проверенный локально процесс:
+Основные задачи сборки:
 
 ```text
-clean → generateTokenizedJava → compileJava → processResources → jar → shadowJar → build
+generateTokenizedJava → compileJava
+processResources → classes → jar / shadowJar
+checkstyleMain + spotbugsMain + test → check
+assemble + check + shadowJar → build
 ```
 
-В текущем репозитории нет `src/test`, поэтому Gradle сообщает `test NO-SOURCE`. Успешный `build` подтверждает компиляцию и упаковку, но не совместимость каждой интеграции с реальным сервером.
+В текущем репозитории нет `src/test`, поэтому Gradle сообщает `test NO-SOURCE`. Полный `build` включает также Checkstyle и SpotBugs. Успех этих проверок не подтверждает совместимость каждой интеграции с реальным сервером.
 
-GitHub Actions собирает проект на Temurin 21, создаёт или обновляет release и принудительно перемещает тег `v<version>` на текущий commit. Один и тот же version tag не следует считать неизменяемым артефактом.
+Workflow `build` запускает `clean shadowJar` на Temurin 25, создаёт или обновляет release и принудительно перемещает тег `v<version>` на текущий commit. Один и тот же version tag не следует считать неизменяемым артефактом. Этот workflow не запускает `checkstyleMain`, `spotbugsMain` и тесты.
 
 ## Сетевое поведение при загрузке
 
-Загрузка класса `Tools` выполняет DNS и HTTP-проверки служебных режимов. На системах, отличных от Windows, entrypoint дополнительно проверяет `https://api.dehasher.net/plugins`.
+При загрузке класса `Tools` выполняется синхронная DNS-проверка режима разработки. На системах, отличных от Windows, entrypoint дополнительно проверяет `https://api.dehasher.net/plugins`.
 
 Если проверка обновления не вернула данные, HLib вызывает shutdown всей платформы. При наличии новой версии HLib скачивает JAR, заменяет текущий файл и также завершает платформу для перезапуска. В `info.yml` нет флага отключения updater.
 
@@ -64,7 +70,7 @@ GitHub Actions собирает проект на Temurin 21, создаёт и�
 |---|---|---|
 | `UnknownDependencyException: HLib` | HLib не установлен или имя зависимости неверно | Положите `HLib.jar` в корень `plugins/`, объявите `HLib` в descriptor и полностью перезапустите сервер |
 | Класс HLib компилируется, но недоступен на Paper | Paper plugin classpath изолирован | Добавьте `dependencies.server.HLib` с `join-classpath: true` |
-| `NoClassDefFoundError: PlaceholderAPI` при создании предмета | `ItemBuilder` вызывает PAPI напрямую | Установите PlaceholderAPI и добавьте его API в compile classpath |
+| Плейсхолдеры PAPI остались в тексте | PlaceholderAPI отсутствует или ещё не загружен | Установите его для нужных подстановок; без PAPI hook возвращает исходный текст |
 | `NoClassDefFoundError` из hook-класса | API optional-плагина отсутствует | Установите плагин, добавьте его API как `compileOnly` и проверяйте `Plugin.X.isEnabled()` после загрузки |
 | Строка не приходит игроку Velocity | String path использует незарегистрированный `hlib:main` | Передавайте `Informer.component(...)` либо используйте native Velocity `sendMessage` |
 | Сервер останавливается при старте HLib | Сервис обновлений недоступен на non-Windows | Проверьте DNS, HTTPS, proxy/firewall и `https://api.dehasher.net/plugins` |
@@ -72,18 +78,33 @@ GitHub Actions собирает проект на Temurin 21, создаёт и�
 | Команда создана, но не появилась | Constructor хранит объект, но не регистрирует его | Зарегистрируйте команду в `CommandMap`/`CommandManager` самостоятельно |
 | SQL тормозит сервер | Query API синхронный | Выполняйте запрос через async scheduler и возвращайте Bukkit-операции в sync thread |
 | Packet getter/setter падает после обновления | Изменилась структура Minecraft/ProtocolLib | Сверьте PacketType, ProtocolLib и wrapper, затем протестируйте на целевой версии |
-| Первый YAML save падает | Provider ещё не инициализирован | Сначала вызовите `load()`, затем при `false` — `save()` и повторный `load()` |
+| Первый YAML save падает | Provider ещё не инициализирован | Сначала вызовите `load()`; создавайте файл через `save()` только если он отсутствует, не затирайте существующий файл с ошибками |
 
 ## Ограничения, которые важно учитывать
 
 - Folia region scheduler не используется.
 - Общий Scheduler facade предоставляет только async-методы; Bukkit sync API находится в `Scheduler.Bukkit`.
+- `Tools.isPerm` учитывает `Info.admins`: проверьте список `admins` в `info.yml`, так как он даёт обход части проверок прав.
+- Ошибка Redis-подписки в `Performance.init()` вызывает остановку платформы; сбор статистики включайте осознанно.
 - HLib содержит много глобального static state. Избегайте повторной инициализации и очищайте созданные вами задачи/подписки.
 - `Requestor` корректно планирует срок практически только с `TimeUnit.SECONDS`.
 - Config-массивы загружаются некорректно; используйте `List`.
 - HTTP helpers, часть hook-методов и все DB query синхронны.
 - `Plugin.isEnabled()` кэширует первый результат, поэтому ранняя проверка может навсегда сохранить `false`.
 - Packet wrappers — version-sensitive low-level API, а не стабильная замена ProtocolLib.
+
+## Автоматическое обновление README и Wiki
+
+Исходники документации находятся в [docs/README.md](https://github.com/deHasher/HLib/blob/master/docs/README.md) и [docs/wiki](https://github.com/deHasher/HLib/tree/master/docs/wiki). Параметры подставляет `scripts/render-docs.py` из `gradle.properties`; Java, версия HLib, API, адреса и перечисленные версии зависимостей обновляются вместе с их свойствами.
+
+```bash
+python scripts/render-docs.py
+python scripts/render-docs.py --check
+```
+
+Первая команда обновляет корневой README и создаёт страницы в `build/wiki/`. Вторая проверяет актуальность README и корректность токенов всех шаблонов без записи файлов. Python использует только стандартную библиотеку.
+
+Workflow `docs` публикует результат в GitHub Wiki и при необходимости обновляет README после изменения документации или параметров в `master`. Он также доступен для ручного запуска в Actions. Для Wiki используется штатный `GITHUB_TOKEN` с `contents: write`; отдельный токен не нужен. Изменяйте страницы в `docs/wiki`: ручная правка управляемой страницы непосредственно в Wiki будет заменена следующей синхронизацией. [Инструкция для участников](https://github.com/deHasher/HLib/blob/master/CONTRIBUTING.md).
 
 ## Диагностика перед issue
 

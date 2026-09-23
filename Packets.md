@@ -12,22 +12,13 @@ Packet API HLib работает только на Bukkit/Paper и требуе�
 ### Файл `plugin.yml`
 
 ```yaml
-depend: [HLib, ProtocolLib]
+depend: ["HLib", "ProtocolLib"]
 ```
 
 ### Файл `paper-plugin.yml`
 
 ```yaml
-dependencies:
-  server:
-    HLib:
-      load: BEFORE
-      required: true
-      join-classpath: true
-    ProtocolLib:
-      load: BEFORE
-      required: true
-      join-classpath: true
+dependencies: {server: {HLib: {load: "BEFORE", required: true, join-classpath: true}, ProtocolLib: {load: "BEFORE", required: true, join-classpath: true}}}
 ```
 
 ## Чтение клиентского пакета
@@ -118,6 +109,18 @@ metadata.sendPacket(player);
 ```
 
 HLib генерирует случайный entity id в диапазоне `short`; коллизии с реальными или другими fake-сущностями теоретически возможны. Храните wrapper и отправляйте destroy packet при удалении визуального объекта.
+
+```java
+ProtocolLibHook.ArmorStand.remove(player, spawn);
+```
+
+`ArmorStand.equip(...)` создаёт packet экипировки; его тоже нужно отправить игроку явно. `remove(null, ...)` рассылает удаление всем игрокам.
+
+## Другие helpers
+
+- `ProtocolLibHook.Methods.getPlayer(event)` исключает временных и отключённых игроков и может вернуть `null`.
+- `ProtocolLibHook.GameEvent` отправляет клиенту отдельные game-state события. Изменение клиентского режима не меняет настоящий game mode сервера.
+- `ProtocolLibHook.ChunkPacket.sendVisible(player, blockData)` заменяет для клиента все блоки во всех загруженных чанках в квадрате его view distance. Реальный мир не меняется, автоматического восстановления нет. Метод проходит все вертикальные секции, может отправить большой объём данных и требует отдельной проверки на целевом протоколе; для одной позиции используйте `WrapperPlayServerBlockChange`.
 
 ## Client wrappers
 

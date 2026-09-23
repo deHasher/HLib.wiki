@@ -4,10 +4,12 @@
 
 ## 1. Проверьте окружение
 
-- Для актуальной сборки используйте Java 21.
-- Для Paper ориентируйтесь на версию от 1.16.5.
+- Для сборки исходников используйте JDK 25; полный `build` также использует JDK 21 для Checkstyle.
+- Paper descriptor объявляет API `1.21`, Bukkit descriptor — `1.16`.
+- Для запуска выберите Java по требованиям своей версии сервера и плагинов. Для Paper 1.20–1.21.11 рекомендована Java 21, для Paper 26.1+ — Java 25. [Требования Paper](https://docs.papermc.io/paper/getting-started/).
 
-JAR имеет bytecode 17, однако CI проекта и актуальная среда Paper 1.21 используют JDK 21.
+Собственные классы HLib компилируются в bytecode Java 17. Это не обещание поддержки любой платформы на Java 17; низкоуровневые API и интеграции зависят от версии Minecraft.
+
 ## 2. Установите HLib
 
 1. Скачайте [последний HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar).
@@ -15,7 +17,7 @@ JAR имеет bytecode 17, однако CI проекта и актуальна
 3. Полностью перезапустите платформу.
 4. На Paper выполните `/plugins`, на Velocity — `/velocity plugins`.
 
-На любой ОС, кроме Windows, HLib проверяет обновление до загрузки конфигурации. Если `https://api.dehasher.net/plugins` недоступен, текущая реализация завершает работу всей платформы. Если найдена новая версия, HLib скачивает её поверх текущего JAR и тоже завершает платформу для последующего перезапуска. 
+На любой ОС, кроме Windows, HLib проверяет обновление до загрузки конфигурации. Если `https://api.dehasher.net/plugins` недоступен, текущая реализация завершает работу всей платформы. Если найдена новая версия, HLib скачивает её поверх текущего JAR и тоже завершает платформу для последующего перезапуска.
 
 ## 3. Подключите JAR к сборке
 
@@ -54,15 +56,8 @@ depend: [HLib]
 ### Файл `paper-plugin.yml`
 
 ```yaml
-dependencies:
-  server:
-    HLib:
-      load: BEFORE
-      required: true
-      join-classpath: true
+dependencies: {server: {HLib: {load: BEFORE, required: true, join-classpath: true}}}
 ```
-
-В YAML отступы делаются пробелами, потому что табуляция в отступах YAML недопустима.
 
 ### Файл `ExamplePlugin.java` для Velocity
 
@@ -136,7 +131,7 @@ public final class VelocityMessages {
 }
 ```
 
-Строка, отправленная игроку Velocity, направляется через канал `hlib:main`. HLib создаёт идентификатор этого канала, но не регистрирует канал и не содержит backend listener. `Component` отправляется напрямую и является надёжным вариантом. Для отправки сообщений с Velocity на серверах Paper должен быть установлен HLib.
+Строка, отправленная игроку Velocity, направляется через канал `hlib:main`. HLib создаёт идентификатор этого канала, но не регистрирует канал и не содержит backend listener. `Component` отправляется напрямую средствами Velocity и не требует HLib на backend-сервере для доставки сообщения. Установка HLib на обеих сторонах сама по себе не добавляет отсутствующий обработчик строкового канала.
 
 ## 7. Подключайте только нужные дополнения
 
@@ -149,6 +144,8 @@ if (net.dehasher.hlib.data.Plugin.WORLD_GUARD.isEnabled()) {
 	boolean canBuild = net.dehasher.hlib.hook.WorldGuardHook.canBuild(player, location);
 }
 ```
+
+PlaceholderAPI необязателен: без него `PlaceholderAPIHook` оставляет текст без изменений. Наличие стороннего плагина не означает, что все его версии совместимы с текущим hook.
 
 Первый результат `Plugin.isEnabled()` кэшируется. Не вызывайте проверку слишком рано, например из статического инициализатора класса.
 

@@ -55,6 +55,8 @@ Informer.broadcast("&bОбъявление");
 
 Пять аргументов `sendTitle` означают `player`, `message`, `fadeIn`, `stay`, `fadeOut`. Время задаётся в тиках. Передача только части времён не поддерживается.
 
+Строковые сообщения, title и action bar используют PlaceholderAPI только при его наличии. Без него текст остаётся без подстановки внешних placeholders. Переданный `Component` отправляется напрямую; PlaceholderAPI внутри него автоматически не вызывается.
+
 ### Velocity
 
 ```java
@@ -64,6 +66,8 @@ Informer.sendActionBar(player, "&eПодсказка");
 ```
 
 Для игрока Velocity всегда используйте `Component`. Строка отправляется через backend plugin message, а готового обработчика и регистрации канала в HLib нет.
+
+`Informer.broadcast(...)` также отправляет строки через этот канал. Для самостоятельного broadcast на Velocity обходите игроков через `ProxyServer.getAllPlayers()` и вызывайте `Informer.send(player, component)`.
 
 ### Boss bar
 
@@ -81,6 +85,20 @@ Progress должен находиться в диапазоне `0.0–1.0`.
 ### HTTP helper
 
 `Informer.url(...)` и `Informer.head(...)` выполняют синхронный сетевой запрос. Не вызывайте их в main thread сервера. При ошибке методы возвращают пустую строку или `null` и печатают stack trace; статус ответа отдельным объектом не предоставляется.
+
+Поддерживаются GET, POST, JSON POST и HEAD; timeout указывается в секундах, по умолчанию — `3`. `url` возвращает тело ответа, в том числе тело HTTP-ошибки; `head` при статусе от `400` возвращает `null`.
+
+```java
+Scheduler.doAsync(() -> {
+	String response = Informer.url(
+		"https://example.com/api/status",
+		Map.of("X-Client", "example-plugin")
+	);
+	Informer.send(response);
+});
+```
+
+Дополнительные overload принимают `Map<String, String>` с заголовками. Они переопределяют заголовки для того же URL из `info.yml`; точное устройство настройки описано в [конфигурациях](Configuration).
 
 ## Планировщик
 
@@ -130,9 +148,12 @@ Cooldowner.start(key, Cooldowner.Type.COMMAND, 10L);
 
 Типы cooldown зафиксированы в enum и расширить их без изменения HLib нельзя. Всегда добавляйте namespace своего плагина в ключ, чтобы избежать коллизий.
 
+Для strict-типов сначала зарегистрируйте пул через `Tools.setMysqlInstance(...)` и вызовите `Cooldowner.initMySQL()`. Инициализация асинхронна; её готовность отдельным callback не сообщается. Обычный `COMMAND` этого не требует.
+
 ## Предметы
 
 `ItemBuilder` — Bukkit-only API.
+
 ```java
 ItemStack item = new ItemBuilder()
 	.setMaterial(Material.DIAMOND)
@@ -153,6 +174,8 @@ ItemStack item = new ItemBuilder()
 - Custom model data и item model для 1.21.
 - Строковые и boolean NBT-значения внутри compound `hlib`.
 - Разрешение namespace-предметов ItemsAdder и Nexo при наличии соответствующего плагина.
+
+NBT API версии `2.15.5` включён в HLib. PlaceholderAPI для сборки обычного предмета не обязателен; он используется только для подстановок в material, имени и lore, если установлен.
 
 Не переиспользуйте один builder после смены material между potion, armor, banner и shield: внутренние type-флаги не сбрасываются. Не передавайте `null` в `setAmount`.
 
@@ -181,13 +204,13 @@ String value = ShortNumbersFormatter.format(1_250_000L);
 
 ## Мир, игроки и опыт
 
-Эти API работают только на Bukkit/Paper:
+Следующие операции используют Bukkit/Paper API:
 
 | Класс | Назначение |
 |---|---|
 | `Locationer` | центр блока, направления, 2D-дистанция и повороты `BlockFace` |
 | `Experience` | total experience и расчёт опыта уровня |
-| `Vector3D` | неизменяемые операции сложения, вычитания, умножения и деления |
+| `Vector3D` | конструкторы из `Location` и `Vector`; арифметические операции возвращают новый вектор |
 | `Tools` | ближайшие блоки/игроки/сущности, damager, target player, UUID и skin data |
 
 Проверяйте `null`, совпадение миров и правильный поток. `Tools.getNearbyBlocks` возвращает куб, а не сферу.
@@ -201,18 +224,21 @@ Translator.init();
 String materialName = Translator.getMaterialName(Material.DIAMOND, player);
 ```
 
-Готовность не возвращается через `Future` или callback. До завершения загрузки метод может вернуть translation key. Используйте этот класс только на Bukkit/Paper.
+Кроме `getMaterialName(...)`, доступны `getBlockName(...)`, `getName(...)` для translation key и overload с явным `Locale`. По умолчанию используется `Locale.US`, для игрока — его locale.
 
-## Legacy API команд
+Готовность не возвращается через `Future` или callback. До завершения загрузки метод может вернуть translation key. Инициализация запрашивает manifest по адресу `https://repos.wonderfate.net/minecraft/version_manifest.json`; наличие файлов в `plugins/HLib/lang` не отменяет этот сетевой запрос. Используйте перевод Minecraft только на Bukkit/Paper.
+
+## Базовые классы команд
 
 `HCommandBukkit`, `HCommandVelocity` и `HCommandAnimatedBukkit` не являются универсальным command framework:
 
 - Создание объекта не регистрирует команду в платформе.
-- Право должно существовать в жёстко заданном enum `Permission`, иначе выполнение завершится `IllegalArgumentException`.
+- Право строится как `<имя класса плагина без Loader>.command.<имя команды>` в нижнем регистре и должно существовать в фиксированном enum `Permission`, иначе выполнение завершится `IllegalArgumentException`.
 - Bukkit-конструктор изменяет список aliases, поэтому `List.of(...)` использовать нельзя.
 - Lifetime-limit автоматически не сбрасывается.
+- Сообщения об отсутствии права, cooldown и лимите из `StorageController` по умолчанию пустые. Их задаёт использующий библиотеку плагин через `setNoPermMessage`, `setCommandCooldownMessage` и `setCommandLimitMessage`; для времени cooldown используется `{time}`.
 
-Для нового независимого плагина предпочтительнее штатный command API Paper или Velocity. Legacy-классы HLib подходят прежде всего проектам, чьи permission nodes уже добавлены в `Permission`.
+Для команд с произвольными permission nodes используйте штатный command API Paper или Velocity. Базовые классы HLib подходят проектам, чьи права уже представлены в `Permission`.
 
 ## Другие специализированные классы
 
@@ -220,9 +246,11 @@ String materialName = Translator.getMaterialName(Material.DIAMOND, player);
 |---|---|
 | `Reflections` | загрузка собственного versioned NMS bridge |
 | `Requestor` | временные запросы; корректно используйте только `TimeUnit.SECONDS` |
-| `Performance` | метрики через Redis и Spark |
-| `Variables` | переменные из MySQL |
+| `Performance` | локальные метрики и обмен через Redis; CPU/TPS/MSPT через Spark |
+| `data.HPlayer` | собственный числовой ID и имя игрока в SQL; требуется явная инициализация |
 | `StringRepairer` | удаление bidi и RTL-диапазонов; не для multilingual chat |
 | `Console` | упрощённый Bukkit sender с безусловными правами, не полная консоль |
 
 Подробные ограничения этих классов приведены в [каталоге API](API-Reference) и разделе [решения проблем](Building-and-Troubleshooting).
+
+`Performance.init()`, периодические вызовы `Performance.update()`, `Translator.init()` и инициализацию SQL-моделей запускает использующий библиотеку плагин. HLib не включает эти подсистемы автоматически.
