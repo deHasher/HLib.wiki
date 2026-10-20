@@ -1,4 +1,4 @@
-## HLib 6.21
+## HLib 6.22
 
 - [[Главная|Home]]
 - [[Быстрый старт|Getting-Started]]
