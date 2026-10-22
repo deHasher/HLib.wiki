@@ -148,13 +148,15 @@ spawn: {"==": "point", "x": 10, "y": 64, "z": -5}
 
 | Раздел | Для чего используется |
 |---|---|
-| `version` | версия схемы `1.5`; не изменять |
+| `version` | версия схемы `1.6`; не изменять |
 | `console-name` | отображаемое имя консоли |
 | `server.id`, `server.name` | идентификатор сервера и DB/placeholder namespace |
 | `placeholders` | `{prefix}` и `{site_url}` |
 | `admins` | fallback-администраторы для `Tools.isPerm` |
 | `fake-online` | расчёт отображаемого online |
 | `headers` | JSON с HTTP-заголовками по точному URL для `Informer.url` и `Informer.head` |
+| `geoip` | HTTPS-источник GeoLite2 City и язык результатов `Tools.getGeo` |
+| `telegram-proxy` | Общий Telegram transport: тип, адрес, порт и учётные данные прокси |
 | `api-notifications` | URL и шаблоны callback-сообщений |
 | `short-numbers-suffixes` | правила `ShortNumbersFormatter` |
 | `date-time` | русские формы дат и длительности |
