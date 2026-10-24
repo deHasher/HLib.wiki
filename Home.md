@@ -2,7 +2,7 @@
 
 HLib — публичная библиотека-плагин с общим API для разработчиков Minecraft-плагинов. Она предоставляет готовые решения для текста, задач, конфигураций, предметов, баз данных, сторонних плагинов и ProtocolLib без необходимости копировать одинаковый код между проектами.
 
-Текущая версия: **6.27** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
+Текущая версия: **6.28** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
 
 ## С чего начать
 
@@ -32,7 +32,7 @@ HLib — публичная библиотека-плагин с общим API 
 
 ## Поддерживаемая основа
 
-| Компонент | Фактическая конфигурация версии 6.27 |
+| Компонент | Фактическая конфигурация версии 6.28 |
 |---|---|
 | Java | собственные классы: bytecode 17; сборка: JDK 25 |
 | Paper compile classpath | API `1.17-R0.1-SNAPSHOT` |
