@@ -139,7 +139,7 @@ long purchaseId = mysql.transaction(transaction -> {
 
 ## Транзакция под именованной блокировкой
 
-HLib `6.30` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
+HLib `6.31` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
 
 ```java
 mysql.lockedTransaction("wonderfate:registration", 5, transaction -> {
