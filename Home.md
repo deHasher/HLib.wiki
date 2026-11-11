@@ -2,7 +2,7 @@
 
 HLib — публичная библиотека-плагин с общим API для разработчиков Minecraft-плагинов. Она предоставляет готовые решения для текста, задач, конфигураций, предметов, баз данных, сторонних плагинов и ProtocolLib без необходимости копировать одинаковый код между проектами.
 
-Текущая версия: **6.31** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
+Текущая версия: **7.0** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
 
 ## С чего начать
 
@@ -32,15 +32,14 @@ HLib — публичная библиотека-плагин с общим API 
 
 ## Поддерживаемая основа
 
-| Компонент | Фактическая конфигурация версии 6.31 |
+| Компонент | Фактическая конфигурация версии 7.0 |
 |---|---|
-| Java | собственные классы: bytecode 17; сборка: JDK 25 |
-| Paper compile classpath | API `1.17-R0.1-SNAPSHOT` |
-| Paper | `paper-plugin.yml` объявляет API 1.21 |
-| Bukkit loader | `plugin.yml` объявляет API 1.16 |
+| Java | собственные классы: bytecode 25; сборка: JDK 25 |
+| Paper compile classpath | API `1.21.11-R0.1-SNAPSHOT` |
+| Paper | `paper-plugin.yml` объявляет API 1.21.11 |
 | Velocity | annotation processor `4.2.1-SNAPSHOT`; compile API из `libs/Velocity.jar` |
 
-Один `HLib.jar` содержит все три дескриптора. Paper descriptor требует API 1.21. Наличие Bukkit descriptor не гарантирует совместимость с каждой старой версией сервера: в коде используются Paper API и версионные интеграции. Java для запуска выбирайте по требованиям сервера и его плагинов.
+Один `HLib.jar` содержит все три дескриптора. Paper descriptor требует API 1.21.11. Наличие Bukkit descriptor не гарантирует совместимость с каждой старой версией сервера: в коде используются Paper API и версионные интеграции. Java для запуска выбирайте по требованиям сервера и его плагинов.
 
 ## Перед использованием
 
