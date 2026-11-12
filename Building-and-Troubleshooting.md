@@ -1,5 +1,15 @@
 # Сборка и решение проблем
 
+## HLib 7.4: общий каталог регулярных выражений
+
+В `data.CompiledPattern` добавлены девять констант для общих placeholders, аргументов Cart, HTML, свойства `segment_amount`, идентификаторов, HEX-строк и namespaced keys. Старые константы, их порядок и API сохранены; новые значения добавлены в конец enum. Контракты и примеры приведены в [Core API](Core-API.md#общие-регулярные-выражения).
+
+12 ноября 2026 года на JDK 25 и Gradle 9.8.2 выполнены offline `compileJava`, `checkstyleMain`, `spotbugsMain` и `shadowJar` с `-x copyShadowJarToHCorePlugins`: успешно, 7 задач, из них 6 выполнены и одна актуальна. Артефакт — `result/HLib.jar`, SHA256 `9b611f02bf4f8cdaaa7b5233366bf9c28ea2c1b867ce4492c3ab85a2ff6f6139`. В рабочие `plugins` он не копировался. Сохранились два прежних предупреждения deprecated UUID-overloads в `Console` и предупреждение Gradle о deprecated features.
+
+Отдельный Java 25 runner с `-Xverify:all` загрузил настоящий `CompiledPattern` из итогового JAR и прошёл 105 assertions: длина и алфавит идентификаторов, регистр и длина HEX, namespace/path, Unicode и запрещённые символы аргументов Cart, группы placeholders и HTML, HTML entities, чтение и `replaceFirst` свойства `segment_amount`, имя игрока и порядок enum. Runner и результат находятся в `%TEMP%/hlib-compiled-patterns-20261112`, журнал Gradle — `%TEMP%/hlib-compiled-patterns-build.log`. Проверка не запускала HLib entrypoints, сервер, прокси, сеть или БД.
+
+`python scripts/render-docs.py` и `python scripts/render-docs.py --check` обновляют и проверяют README/Wiki для версии 7.4. Результаты компиляции и изолированного runner не заменяют проверку на установленной серверной платформе.
+
 ## Потребители удалённых NMS-обёрток
 
 После упрощения владельцем `data/NMS.java` класс `ItemsController` использует `Enchantment.LUCK_OF_THE_SEA` и `InventoryView.getItem(rawSlot)` напрямую. `NMS.java`, поиск версии, разрешение звуков и пакетные константы этой правкой не изменены. Публичные методы `ItemsController`, условия подсветки и параметры чтения слота сохранены.
@@ -185,7 +195,7 @@ Workflow `docs` публикует результат в GitHub Wiki и при �
 
 Изолированный SQL harness `build/verification` проверил 178 assertions с реальными HLib `HPlayer`, `MySQL` и Hikari. База — H2 в памяти в MariaDB mode, без внешнего сервера; адаптер заменяет `<=>` на `IS NOT DISTINCT FROM` и убирает column `CHARACTER SET ascii COLLATE ascii_bin`, таблица имён использует `VARCHAR_IGNORECASE`. Для проверки обработки гонки с сайтом duplicate при вставке аккаунта отображается из H2 `23505` в MariaDB `SQLState 23000 / error 1062`; это имитация метаданных ошибки драйвера. Это проверка поведения запросов, откатов и конкуренции, а не подтверждение MariaDB-совместимости. Лог — `results.txt`, воспроизведение дефекта до исправления — `regression-before.txt`, прежний отказ при регистрации одновременно с сайтом — `website-race-before.txt`, версии проверенных исходников — `source-hashes.json`.
 
-24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База — H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 7.3; копирование JAR и установка на сервер в этой проверке не выполнялись.
+24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База — H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 7.4; копирование JAR и установка на сервер в этой проверке не выполнялись.
 
 ## Paper 1.21.11 и пакеты
 
@@ -245,4 +255,4 @@ Reflection-only fixture с настоящим итоговым HLib.jar и `-Xve
 
 ## Версия после миграций
 
-После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 7.3. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` и готовые артефакты HCore сохранены без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
+После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 7.4. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` и готовые артефакты HCore сохранены без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
