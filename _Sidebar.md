@@ -1,4 +1,4 @@
-## HLib 7.4
+## HLib 7.5
 
 - [[Главная|Home]]
 - [[Быстрый старт|Getting-Started]]
