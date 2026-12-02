@@ -44,7 +44,7 @@ if (!mysql.isEnabled()) {
 | `address` | `host:port` | обязателен |
 | `database` | имя базы | обязателен |
 | `username`, `password` | учётные данные | передаются как есть |
-| `url` | JDBC template с `{driver}`, `{address}`, `{database}` | стандартный JDBC URL |
+| `url` | JDBC template с `<driver>`, `<address>`, `<database>` | стандартный JDBC URL |
 | `driver` | `mysql` или `mariadb` | `mysql` |
 | `keepaliveTime` | секунды | `300` |
 | `connectionTimeout` | секунды | `5` |
@@ -80,7 +80,7 @@ Scheduler.doAsync(() -> {
 
 	Scheduler.Bukkit.doSync(() -> {
 		String result = success ? name.get() : null;
-		Informer.send(player, Informer.component("&7Результат: &f" + result));
+		Informer.send(player, Color.component("<gray>Результат: <white><result>", Placeholder.unparsed("result", String.valueOf(result))));
 	});
 });
 ```
@@ -143,7 +143,7 @@ long purchaseId = mysql.transaction(transaction -> {
 
 ## Транзакция под именованной блокировкой
 
-HLib `7.15` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
+HLib `8.0` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
 
 ```java
 mysql.lockedTransaction("example:registration", 5, transaction -> {

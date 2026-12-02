@@ -2,7 +2,7 @@
 
 HLib — публичная библиотека-плагин с общим API для разработчиков Minecraft-плагинов. Она предоставляет готовые решения для текста, задач, конфигураций, предметов, баз данных, сторонних плагинов и PacketEvents без необходимости копировать одинаковый код между проектами.
 
-Текущая версия: **7.15** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
+Текущая версия: **8.0** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
 
 ## С чего начать
 
@@ -20,7 +20,7 @@ HLib — публичная библиотека-плагин с общим API 
 
 ## Что даёт HLib
 
-- Цвета `&a`, HEX, градиенты и Adventure-компоненты.
+- MiniMessage, RGB-цвета, градиенты и Adventure-компоненты.
 - Сообщения, title, action bar и boss bar для Paper/Bukkit и Velocity.
 - Async-планировщик для обеих платформ и sync-задачи для Bukkit.
 - YAML-конфигурации на основе Java-классов и аннотаций.
@@ -33,9 +33,10 @@ HLib — публичная библиотека-плагин с общим API 
 
 ## Поддерживаемая основа
 
-| Компонент | Фактическая конфигурация версии 7.15 |
+| Компонент | Фактическая конфигурация версии 8.0 |
 |---|---|
 | Java | собственные классы: bytecode 25; сборка: JDK 25 |
+| Checkstyle при полном `build` | JDK 25 |
 | Paper compile classpath | API `1.21.11-R0.1-SNAPSHOT` |
 | Paper | `paper-plugin.yml` объявляет API 1.21.11 |
 | Velocity | annotation processor `4.2.1-SNAPSHOT`; compile API из `libs/Velocity.jar` |
@@ -47,7 +48,7 @@ HLib — публичная библиотека-плагин с общим API 
 1. HLib пока не публикуется в Maven-репозиторий. Для компиляции скачайте release JAR и подключите его через `compileOnly(files("libs/HLib.jar"))`.
 2. HLib должен быть установлен отдельным плагином. Не встраивайте его в JAR своего плагина.
 3. PlaceholderAPI необязателен: без него подстановка PAPI пропускается. Для предметов ItemsAdder/Nexo установите соответствующий плагин.
-4. На Velocity передавайте в `Informer.send` объект `Component`: строковый путь использует plugin messaging, для которого в этом репозитории нет готового backend-обработчика.
+4. На Velocity HLib напрямую отправляет готовый компонент или шаблон MiniMessage через Adventure.
 5. На системах, отличных от Windows, HLib синхронно проверяет обновление при загрузке. Недоступный сервис останавливает платформу; найденное обновление заменяет текущий JAR и также приводит к остановке для перезапуска.
 
 Документация генерируется из [docs/wiki](https://github.com/deHasher/HLib/tree/master/docs/wiki), параметры — из [gradle.properties](https://github.com/deHasher/HLib/blob/master/gradle.properties). Номер версии обновляется автоматически; изменения поведения API требуют правки соответствующей страницы в исходниках.

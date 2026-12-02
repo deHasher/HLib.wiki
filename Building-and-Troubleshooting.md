@@ -8,7 +8,7 @@ HLib 7.14 с фабриками `Menu.create(...)` и `ItemBuilder.create(...)` 
 
 ## Проверка PlasmoVoiceHook
 
-16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.1.10 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 7.15. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
+16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.1.10 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 8.0. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
 
 На JDK 25 прошли штатные offline compileJava, checkstyleMain, spotbugsMain и shadowJar с отключённой задачей копирования артефакта: семь задач, шесть выполнены и одна актуальна. Сохранились два прежних предупреждения deprecated UUID-overloads в Console и предупреждение Gradle о deprecated features. Результат — result/HLib.jar, SHA256 `e8af9fa09d62e725c39bc00131ccc75acc94023f34d0ed783603b5e3d9a9aca8`; установки в рабочие plugins не было.
 
@@ -122,7 +122,7 @@ Paper, Velocity, PacketEvents и API hook-плагинов являются `com
 - Тривиальные геттеры и сеттеры создаются через Lombok `@Getter`/`@Setter`, включая явные аннотации статических полей: аннотации класса на них не действуют. Доступность сохраняется; внутреннее состояние использует `AccessLevel.PRIVATE`, `final`-поля имеют только геттер. Обращение к состоянию идёт через эти методы, кроме инициализации. Публичный API и видимость mutable-объектов не расширяются. Методы с валидацией, вычислениями, защитным копированием или побочными эффектами остаются явными, у record используются нативные методы компонентов.
 - Для изменения регистра строк обязательны `.toUpperCase()` и `.toLowerCase()` без аргументов. Передача `Locale.ROOT` в `toUpperCase` или `toLowerCase` запрещена.
 - Отладка выводится только через `Tools.debug(player, message)`; для консоли используется `Tools.debug(null, message)`. Logger любого уровня, `System.out` и `System.err` для отладочных сообщений запрещены.
-- Обычные сообщения игроку или в консоль отправляются только через `Informer.send(player, message)` или `Informer.send(message)` соответственно. `Informer.component(...)` создаёт компонент, отправка выполняется через `Informer.send(...)`. Для title, action bar и boss bar используются API соответствующих специальных каналов.
+- Обычные сообщения игроку или в консоль отправляются только через `Informer.send(player, message)` или `Informer.send(message)` соответственно. `Color.component(...)` создаёт компонент, отправка выполняется через `Informer.send(...)`. Для title, action bar и boss bar используются API соответствующих специальных каналов.
 
 ### Историческая проверка зависимостей до перехода на Paper 1.21.11
 
@@ -130,9 +130,15 @@ Paper, Velocity, PacketEvents и API hook-плагинов являются `com
 
 В compile classpath подтверждён единственный `Component.class` из Adventure 4.26.1. Производный Velocity не содержит Kyori; исходный `libs/Velocity.jar` сохранён без изменения. В новом Shadow JAR нет классов Kyori или Velocity, Bukkit/Paper/Velocity metadata содержат версию 6.30. Снимок 149 исходных файлов, scripts и локальных зависимостей сверён по SHA-256.
 
-В изолированных JVM настоящие `Colors` и `CompiledPattern` проверены на Adventure 4.8.1, 4.13.1, 4.26.1 и 5.2.0: legacy-цвет, HEX, извлечение plain text, `Component.empty().toBuilder()`, кнопка с click/hover и `build()` прошли на всех четырёх версиях. Для этих проверок загружались только два класса HLib и нужные библиотеки, без Tools и plugin entrypoints. Статический разбор 20 уникальных Kyori references новых классов повторно подтвердил: относительно 4.8.1 остаются только описанные выше два обращения с платформенным/версионным ограничением; новых незащищённых ссылок нет.
+В изолированных JVM классы цветов и регулярных выражений HLib 6.30 проверены на Adventure 4.8.1, 4.13.1, 4.26.1 и 5.2.0: legacy-цвет, HEX, извлечение plain text, `Component.empty().toBuilder()`, кнопка с click/hover и `build()` прошли на всех четырёх версиях. Для этих проверок загружались только два класса HLib и нужные библиотеки, без Tools и plugin entrypoints. Статический разбор 20 уникальных Kyori references новых классов повторно подтвердил: относительно 4.8.1 остаются только описанные выше два обращения с платформенным/версионным ограничением; новых незащищённых ссылок нет.
 
 Артефакт проверки находится в `build/verification/adventure-dependencies/isolated/HLib/result/HLib.jar`; отчёты — `results.json`, `abi-results.json`, `source-hashes.json` и `compile.log` в каталоге проверки. Обычный `result/HLib.jar` и серверные JAR не заменялись. Сеть, БД, updater, startup плагинов и игровые серверы не запускались; совместимость остальных API HLib этими проверками не заявляется.
+
+## MiniMessage в HLib 8.0
+
+В HLib 8.0 преобразование строк и компонентов выполняет `net.dehasher.hlib.Color`. Потребителей прежнего класса цветов и методов подготовки текста в `Informer` нужно пересобрать. Версия `info.yml` — 2.0. Синтаксис собственных шаблонов описан в [конфигурациях](Configuration#текст-в-yaml).
+
+На JDK 25 прошли offline-компиляция, Checkstyle, SpotBugs и упаковка Shadow JAR. В изолированной JVM 67 проверок охватили именованные цвета, градиенты, данные игрока в теле сообщения и подсказке, повторный разбор ограниченного оформления, перенос завершающего цвета префикса, буквальный знак параграфа в тексте, URL, команде и insertion. Подставной источник PlaceholderAPI проверил сохранение цвета внешнего значения, сброс цвета после запасного значения, один вызов на имя и валидацию команд. Для CMI проверены обычный текст, цветные подстановки, исходная и итоговая цель после локальных параметров или PlaceholderAPI, отклонение повторных токенов и сохранение тегов Nexo внутри градиента. Отдельно проверены создание и чтение стандартного YAML и разбор на classpath Velocity без Bukkit. В игровом клиенте отображение шрифтов Nexo и работа реальных expansions требуют отдельной проверки.
 
 ## Проверки проекта
 
@@ -170,7 +176,7 @@ Workflow `build` запускает `clean shadowJar` на Temurin 25, созд�
 | Плейсхолдеры PAPI остались в тексте | PlaceholderAPI отсутствует или ещё не загружен | Установите его для нужных подстановок; без PAPI hook возвращает исходный текст |
 | `NoClassDefFoundError` из hook-класса | API optional-плагина отсутствует | Установите плагин, добавьте его API как `compileOnly` и проверяйте `Plugin.X.isEnabled()` после загрузки |
 | `NoSuchMethodError` у Adventure | Байткод скомпилирован против другой JVM-сигнатуры API; её могла скрыто предоставить встроенная Adventure полного JAR прокси | Сверьте фактический compile classpath с Adventure целевого сервера, исключите встроенный Kyori из вспомогательного Velocity JAR и пересоберите затронутый плагин; простой перезапуск или замена build script прежний байткод не исправляют |
-| Строка не приходит игроку Velocity | String path использует незарегистрированный `hlib:main` | Используйте `Informer.send(player, Informer.component(...))` |
+| Строка не приходит игроку Velocity | String path использует незарегистрированный `hlib:main` | Используйте `Informer.send(player, Color.component(...))` |
 | Сервер останавливается при старте HLib | Сервис обновлений недоступен на non-Windows | Проверьте DNS, HTTPS, proxy/firewall и `https://api.dehasher.net/plugins` |
 | Новый `HCommand*` падает на `Permission.getEnum` | Автосгенерированного permission нет в enum HLib | Используйте native command API или добавьте permission в исходники HLib |
 | Команда создана, но не появилась | Constructor хранит объект, но не регистрирует его | Зарегистрируйте команду в `CommandMap`/`CommandManager` самостоятельно |
@@ -191,24 +197,18 @@ Workflow `build` запускает `clean shadowJar` на Temurin 25, созд�
 - `Plugin.isEnabled()` кэширует первый результат, поэтому ранняя проверка может навсегда сохранить `false`.
 - Нативные wrappers PacketEvents зависят от версии протокола; HLib не содержит собственных packet wrappers.
 
-## Автоматическое обновление README и Wiki
+## Публикация Wiki
 
-Исходники документации находятся в [docs/README.md](https://github.com/deHasher/HLib/blob/master/docs/README.md) и [docs/wiki](https://github.com/deHasher/HLib/tree/master/docs/wiki). Параметры подставляет `scripts/render-docs.py` из `gradle.properties`; Java, версия HLib, API, адреса и перечисленные версии зависимостей обновляются вместе с их свойствами. После изменения версии или шаблонов достаточно commit и push в `master`: workflow `docs` обновит README и Wiki автоматически.
-
-Для локального просмотра и проверки результата доступны необязательные команды:
+Корневой README редактируется вручную. Страницы Wiki собираются из шаблонов `docs/wiki/`. При сборке `scripts/render-docs.py` подставляет в них свойства из `gradle.properties`. [Исходники Wiki](https://github.com/deHasher/HLib/tree/master/docs/wiki) · [Свойства проекта](https://github.com/deHasher/HLib/blob/master/gradle.properties)
 
 ```bash
-python scripts/render-docs.py
 python scripts/render-docs.py --check
+python scripts/render-docs.py
 ```
 
-Первая команда обновляет корневой README и создаёт страницы в `build/wiki/`. Вторая проверяет актуальность README и корректность токенов всех шаблонов без записи файлов. Python использует только стандартную библиотеку. Несовпадение версии в README со значением `lib_version_plugin` также останавливает `--check`, даже если Java-компиляция и рендеринг шаблонов успешны.
+Первая команда проверяет шаблоны, включая имена свойств, без записи файлов. Вторая сохраняет результат в `build/wiki/`. Для запуска достаточно стандартной библиотеки Python.
 
-Workflow `docs` выполняет генерацию перед проверкой, поэтому устаревший README не вызывает ошибку CI. Неизвестный token и другие ошибки генерации по-прежнему останавливают публикацию. Проверка pull request имеет только `contents: read`, не сохраняет Git credentials и ничего не пушит.
-
-После успешной проверки push или ручного запуска из `master` задача `publish-docs` с `contents: write` получает актуальный `master`, повторно генерирует и проверяет документацию, сохраняет изменённый README отдельным коммитом на русском и публикует Wiki из тех же исходников. Обычный push защищает более новые коммиты; если ветка успела измениться, workflow заново получает её и повторяет генерацию, до пяти попыток. Неизменившийся README не создаёт коммита. Встроенный `GITHUB_TOKEN` не запускает новые push-workflow от коммита бота, поэтому отдельный токен и защита от рекурсивных запусков не нужны. [Поведение GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token).
-
-После публикации на GitHub появляется автокоммит: перед следующей работой выполните `git pull --rebase`, чтобы включить его в локальную ветку. Изменяйте страницы в `docs/wiki`: ручная правка управляемой страницы непосредственно в Wiki будет заменена следующей синхронизацией. Посторонние страницы сохраняются. [Инструкция для участников](https://github.com/deHasher/HLib/blob/master/CONTRIBUTING.md).
+Workflow `docs` проверяет шаблоны в pull request. Публикация после изменений в `master` или ручного запуска из этой ветки записывает изменённые страницы в отдельный репозиторий Wiki. Правки управляемых страниц вносите в `docs/wiki/`, чтобы они сохранялись при следующей публикации. [Инструкция для участников](https://github.com/deHasher/HLib/blob/master/CONTRIBUTING.md)
 
 ## Диагностика перед issue
 
@@ -234,7 +234,7 @@ Workflow `docs` выполняет генерацию перед проверк�
 
 Изолированный SQL harness `build/verification` проверил 178 assertions с реальными HLib `HPlayer`, `MySQL` и Hikari. База — H2 в памяти в MariaDB mode, без внешнего сервера; адаптер заменяет `<=>` на `IS NOT DISTINCT FROM` и убирает column `CHARACTER SET ascii COLLATE ascii_bin`, таблица имён использует `VARCHAR_IGNORECASE`. Для проверки обработки гонки с сайтом duplicate при вставке аккаунта отображается из H2 `23505` в MariaDB `SQLState 23000 / error 1062`; это имитация метаданных ошибки драйвера. Это проверка поведения запросов, откатов и конкуренции, а не подтверждение MariaDB-совместимости. Лог — `results.txt`, воспроизведение дефекта до исправления — `regression-before.txt`, прежний отказ при регистрации одновременно с сайтом — `website-race-before.txt`, версии проверенных исходников — `source-hashes.json`.
 
-24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База — H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 7.15; копирование JAR и установка на сервер в этой проверке не выполнялись.
+24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База — H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 8.0; копирование JAR и установка на сервер в этой проверке не выполнялись.
 
 ## Paper 1.21.11 и пакеты
 
@@ -272,9 +272,9 @@ Workflow `docs` выполняет генерацию перед проверк�
 
 В отдельной JVM с `-Xverify:all` выполнены 4150 assertions на настоящем итоговом HLib и PacketEvents 2.14.0 при выбранном протоколе 1.21.11. Проверены body encode/decode spawn (id, UUID, position, pitch/yaw, type), metadata armor stand (невидимость, имя, gravity/flags), native equipment с PLAYER_HEAD, шесть GameEvent, все 4096 координат multi-block-change для отрицательной высоты, очередь remove/readd/limit/clear и снятие listeners только выбранного владельца. Реальный ProtocolManager 16 раз сериализовал общий spawn wrapper из двух потоков; каждый buffer корректно прочитан и освобождён, поле buffer wrapper сброшено. Это проверка сериализаторов, не настоящий канал Minecraft. Преобразование Bukkit ItemStack через SpigotReflectionUtil и настоящий CraftServer отдельно не проверялось.
 
-Fixture использовал подставной Bukkit Server/Player, DNSController без сети, native Netty buffers/EmbeddedChannel и API PacketEvents без load/init/inject. Для classpath из производного Velocity удалены только service descriptors Kyori, требующие запущенный proxy. Отдельная JVM без Bukkit, PacketEvents и ProtocolLib успешно загрузила реальный HLib на Velocity и выполнила Tools.join, Colors и Plugin enum с `-Xverify:all`; ProxyServer подставной, constructor и lifecycle HLib не вызывались.
+Fixture использовал подставной Bukkit Server/Player, DNSController без сети, native Netty buffers/EmbeddedChannel и API PacketEvents без load/init/inject. Для classpath из производного Velocity удалены только service descriptors Kyori, требующие запущенный proxy. Отдельная JVM без Bukkit, PacketEvents и ProtocolLib успешно загрузила реальный HLib на Velocity и выполнила Tools.join, утилиты цветов и Plugin enum с `-Xverify:all`; ProxyServer подставной, constructor и lifecycle HLib не вызывались.
 
-Нагрузочный сценарий, настоящий сервер/клиент, plugin startup, рабочие БД/Redis и updater не запускались. Временный стенд `build/verification/packetevents` удалён после общей проверки потребителей по указанию владельца; сохраняемого runner для этих assertions нет. Сборочные задачи выше воспроизводят компиляцию и анализаторы. `python scripts/render-docs.py --check` проверяет шаблоны и актуальность README.
+Нагрузочный сценарий, настоящий сервер/клиент, plugin startup, рабочие БД/Redis и updater не запускались. Временный стенд `build/verification/packetevents` удалён после общей проверки потребителей по указанию владельца; сохраняемого runner для этих assertions нет. Сборочные задачи выше воспроизводят компиляцию и анализаторы. `python scripts/render-docs.py --check` проверяет шаблоны Wiki.
 
 ### Каталог плагинов и обязательность PacketEvents
 
@@ -294,7 +294,7 @@ Reflection-only fixture с настоящим итоговым HLib.jar и `-Xve
 
 ## Версия после миграций
 
-После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 7.15. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
+После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 8.0. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
 
 ## Вложенные Map конфигураций
 
