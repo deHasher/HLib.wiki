@@ -1,8 +1,9 @@
-## HLib 7.13
+## HLib 7.15
 
 - [[Главная|Home]]
 - [[Быстрый старт|Getting-Started]]
 - [[Основной API|Core-API]]
+- [[Инвентарные меню|Menus]]
 - [[Конфигурации|Configuration]]
 - [[Базы данных|Databases]]
 - [[Интеграции|Integrations]]
