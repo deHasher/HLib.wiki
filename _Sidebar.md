@@ -1,4 +1,4 @@
-## HLib 8.1
+## HLib 8.2
 
 - [[Главная|Home]]
 - [[Быстрый старт|Getting-Started]]
