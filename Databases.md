@@ -143,7 +143,7 @@ long purchaseId = mysql.transaction(transaction -> {
 
 ## Транзакция под именованной блокировкой
 
-HLib `8.5` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
+HLib `9.0` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
 
 ```java
 mysql.lockedTransaction("example:registration", 5, transaction -> {
@@ -162,6 +162,8 @@ mysql.lockedTransaction("example:registration", 5, transaction -> {
 ## Своя DDL-константа
 
 ```java
+import net.dehasher.hlib.api.MySQLTable;
+
 public enum Tables implements MySQLTable {
 	PLAYER_TAGS("CREATE TABLE IF NOT EXISTS player_tags (player_id INT NOT NULL, tag VARCHAR(64) NOT NULL)");
 
@@ -192,6 +194,8 @@ Overload `query(MySQLTable)` включает quiet-режим автомати�
 Scheduler.doAsync(HPlayer::initMySQL);
 Cooldowner.initMySQL();
 ```
+
+Локальные типы задержки реализуют `CooldownKey`. Для `isStrict() == true` сохраняется общий формат `cooldown_id` из имени объекта и `type.name()`, а `server_id` ограничивает загрузку текущим сервером. Класс enum в SQL-ключ не входит; перенос типа в каталог плагина с прежним именем не требует изменения таблицы.
 
 `HPlayer.initMySQL()` синхронно создаёт и загружает `hlib_player`; поэтому в примере он запускается вне main thread. `Cooldowner.initMySQL()` сам планирует асинхронную загрузку `hlib_cooldown`. Не используйте эти подсистемы до завершения их загрузки; единого callback готовности нет.
 
