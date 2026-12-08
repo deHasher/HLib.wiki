@@ -1,6 +1,6 @@
 # Каталог API
 
-Ниже перечислены общие API-классы HLib `9.2`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
+Ниже перечислены общие API-классы HLib `9.3`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
 
 Обозначения:
 
@@ -191,7 +191,7 @@
 
 ## PacketEvents
 
-Собственный пакет `net.dehasher.hlib.wrapper.packet.bukkit` удалён целиком (26 Java-файлов). Вместо него используются `com.github.retrooper.packetevents.wrapper.play.client` и `.server` из отдельного PacketEvents 2.14.0. API HLib не содержит адаптеров совместимости со старыми wrappers.
+Собственный пакет `net.dehasher.hlib.wrapper.packet.bukkit` удалён целиком (26 Java-файлов). Вместо него используются `com.github.retrooper.packetevents.wrapper.play.client` и `.server` из отдельного PacketEvents 2.15.0. API HLib не содержит адаптеров совместимости со старыми wrappers.
 
 `PacketEventsHook` - высокоуровневый helper, а не собственный codec: `ArmorStand` возвращает нативные spawn/metadata/equipment wrappers, `GameEvent` отправляет game-state пакет, регистрация listeners хранит владельца для корректного снятия при отключении.
 

@@ -1,10 +1,10 @@
 # PacketEvents и пакеты
 
-Packet API HLib работает на Paper 1.21.11+ с отдельным плагином PacketEvents 2.14.0. Собственные 26 packet wrappers и ProtocolLibHook удалены. Используются нативные wrappers PacketEvents; совместимые aliases старого API не предоставляются.
+Packet API HLib работает на Paper 1.21.11+ с отдельным плагином PacketEvents 2.15.0. Собственные 26 packet wrappers и ProtocolLibHook удалены. Используются нативные wrappers PacketEvents; совместимые aliases старого API не предоставляются.
 
 ## Подключение
 
-1. Установите официальный `packetevents-spigot-2.14.0.jar` рядом с HLib и своим плагином.
+1. Установите официальный `packetevents-spigot-2.15.0.jar` рядом с HLib и своим плагином.
 2. Добавьте PacketEvents как `compileOnly` в сборку потребителя.
 3. Объявите `packetevents` в `paper-plugin.yml`, сохраняя точный регистр имени.
 4. Регистрируйте listeners в `onEnable`, снимайте их при отключении своего плагина.
@@ -18,7 +18,7 @@ repositories {
 
 dependencies {
 	compileOnly(files("libs/HLib.jar"))
-	compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
+	compileOnly("com.github.retrooper:packetevents-spigot:2.15.0")
 }
 ```
 
