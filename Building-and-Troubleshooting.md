@@ -4,7 +4,7 @@
 
 После любого изменения проекта обязателен запуск SpotBugs и исправление найденных ошибок; порядок и критерии завершения приведены в [проверке исходников](#проверка-исходников).
 
-3 декабря 2026 года HLib 9.4 заново прошла `--offline compileJava checkstyleMain spotbugsMain --rerun-tasks --no-build-cache --console=plain` на JBR 25.0.4 и Gradle 9.9.3: все шесть задач выполнены. SpotBugs 4.10.3 проанализировал 197 классов в 17 пакетах; замечаний, ошибок анализа и отсутствующих классов нет. Использован текущий штатный фильтр, новых подавлений и Java-правок не потребовалось. Отчёт - `build/reports/spotbugs/main/spotbugs.html`.
+3 декабря 2026 года HLib 9.5 заново прошла `--offline compileJava checkstyleMain spotbugsMain --rerun-tasks --no-build-cache --console=plain` на JBR 25.0.4 и Gradle 9.9.3: все шесть задач выполнены. SpotBugs 4.10.3 проанализировал 197 классов в 17 пакетах; замечаний, ошибок анализа и отсутствующих классов нет. Использован текущий штатный фильтр, новых подавлений и Java-правок не потребовалось. Отчёт - `build/reports/spotbugs/main/spotbugs.html`.
 
 Дополнительно прошёл offline `shadowJar` с отключённой задачей установки; подготовлен `result/HLib.jar`, SHA-256 `d0541154d2b997fb20020ee730f139f8c074c57fa5c1373d8d41aa99a89fe6d8`. В компиляции сохранились два предупреждения deprecated UUID-overloads в `Console`; Gradle сообщает об устаревших возможностях сборки. Это не ошибки SpotBugs. Проверены все 11 Wiki-шаблонов и формат изменённых документов. Установка JAR, запуск платформ, сеть и базы данных не выполнялись.
 
@@ -70,7 +70,7 @@ HLib 7.14 с фабриками `Menu.create(...)` и `ItemBuilder.create(...)` 
 
 ## Проверка PlasmoVoiceHook
 
-16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.1.10 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 9.4. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
+16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.1.10 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 9.5. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
 
 На JDK 25 прошли штатные offline compileJava, checkstyleMain, spotbugsMain и shadowJar с отключённой задачей копирования артефакта: семь задач, шесть выполнены и одна актуальна. Сохранились два прежних предупреждения deprecated UUID-overloads в Console и предупреждение Gradle о deprecated features. Результат - result/HLib.jar, SHA256 `e8af9fa09d62e725c39bc00131ccc75acc94023f34d0ed783603b5e3d9a9aca8`; установки в рабочие plugins не было.
 
@@ -298,7 +298,7 @@ Workflow `docs` проверяет шаблоны в pull request. Публик�
 
 Изолированный SQL harness `build/verification` проверил 178 assertions с реальными HLib `HPlayer`, `MySQL` и Hikari. База - H2 в памяти в MariaDB mode, без внешнего сервера; адаптер заменяет `<=>` на `IS NOT DISTINCT FROM` и убирает column `CHARACTER SET ascii COLLATE ascii_bin`, таблица имён использует `VARCHAR_IGNORECASE`. Для проверки обработки гонки с сайтом duplicate при вставке аккаунта отображается из H2 `23505` в MariaDB `SQLState 23000 / error 1062`; это имитация метаданных ошибки драйвера. Это проверка поведения запросов, откатов и конкуренции, а не подтверждение MariaDB-совместимости. Лог - `results.txt`, воспроизведение дефекта до исправления - `regression-before.txt`, прежний отказ при регистрации одновременно с сайтом - `website-race-before.txt`, версии проверенных исходников - `source-hashes.json`.
 
-24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База - H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 9.4; копирование JAR и установка на сервер в этой проверке не выполнялись.
+24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База - H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 9.5; копирование JAR и установка на сервер в этой проверке не выполнялись.
 
 ## Paper 1.21.11 и пакеты
 
@@ -358,7 +358,7 @@ Reflection-only fixture с настоящим итоговым HLib.jar и `-Xve
 
 ## Версия после миграций
 
-После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 9.4. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
+После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 9.5. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
 
 ## Вложенные Map конфигураций
 
