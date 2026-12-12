@@ -1,4 +1,4 @@
-## HLib 9.5
+## HLib 9.6
 
 - [[Главная|Home]]
 - [[Быстрый старт|Getting-Started]]

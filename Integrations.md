@@ -38,7 +38,7 @@ HLib сохраняет PacketEvents необязательным в своём 
 | `PlaceholderAPIHook` | PlaceholderAPI, опционально | замена placeholders в строке или списке | без плагина возвращает вход без изменений |
 | `PlasmoVoiceHook` | Plasmo Voice, опционально | проверка голосового соединения, permission-константа | принимает уже инициализированный серверный API; не проверяет громкость и mute |
 | `PacketEventsHook` | PacketEvents | listeners с владельцем, fake armor stand, нативные пакеты | low-level и version-sensitive; см. [Пакеты](Packets) |
-| `SparkHook` | PacketEvents | `2.15.0` |
+| `SparkHook` | PacketEvents | `2.15.1` |
 | spark | CPU, TPS и MSPT | TPS/MSPT только Bukkit; `-1` означает недоступность |
 | `TABHook` | TAB; для reset также LuckPerms | tab/tag prefix и suffix | изменения планируются sync; `null` reset требует LuckPerms |
 | `UltimateTimberHook` | UltimateTimber | проверка falling block animation | только Bukkit entity state |
@@ -59,7 +59,7 @@ HLib сохраняет PacketEvents необязательным в своём 
 | WorldGuard | `7.0.0` |
 | LibsDisguises | `11.0.13` |
 | LiteBans | `0.5.0` |
-| PacketEvents | `2.15.0` |
+| PacketEvents | `2.15.1` |
 | spark | `0.1-SNAPSHOT` |
 
 Часть API подключена из локальных JAR в `libs`; у таких зависимостей нет отдельного параметра версии в `gradle.properties`.
