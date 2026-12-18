@@ -1,6 +1,6 @@
 # Каталог API
 
-Ниже перечислены общие API-классы HLib `9.8`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
+Ниже перечислены общие API-классы HLib `9.9`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
 
 Обозначения:
 
@@ -163,7 +163,6 @@
 | `ChunkyBorderHook` | ChunkyBorder | Чтение центра и размера границы из `borders.json` |
 | `CMIHook` | CMI и CMILib | Пользователи, vanish, god mode, speed, metadata |
 | `EmoteCraftHook` | Emotecraft | Запуск и остановка анимаций |
-| `ForceResourcepacksHook` | ForceResourcepacks | Получение и обновление resource pack |
 | `LibsDisguisesHook` | LibsDisguises | Проверка и снятие disguise |
 | `LuckPermsHook` | LuckPerms | Prefix/suffix, права, группы, expiry и проверка прав офлайн через `permissions(name)` |
 | `NexoHook` | Nexo | Custom items, модели, permission и YAML item config |
