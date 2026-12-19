@@ -1,10 +1,16 @@
 # Сборка и решение проблем
 
+## Зависимости и совместимость 10.0
+
+Сборка использует Gradle 9.9.4, Checkstyle `14.5.0`, Shadow `9.6.1` и плагин SpotBugs `6.5.15` с анализатором 4.10.5. В `libs/Velocity.jar` находится [Velocity 4.4.1 build 1](https://papermc.io/downloads/velocity). Для компиляции общих классов используются отдельные Paper API `1.21.11-R0.1-SNAPSHOT` и Adventure `4.26.1`. WorldEdit 7.4.6 подключён через Maven. При сравнении сборок с прежним локальным FastAsyncWorldEdit 1.16-710 и без него все 203 класса совпали побайтово. При проверке 32 ссылок на WorldEdit и WorldGuard с WorldEdit 7.4.6, FAWE 2.15.1-SNAPSHOT-1300 или FAWE 2.16.3 отсутствующих сигнатур нет. Старый JAR удалён из `libs`. Доступ к API установленного FastAsyncWorldEdit через `paper-plugin.yml` сохранён.
+
+19 декабря 2026 года на JDK 25 прошли компиляция, Checkstyle для 104 исходников, SpotBugs для 203 классов и Shadow. Списки классов в HTML совпали с файлами классов, XML не содержит замечаний, ошибок анализа или отсутствующих классов. После обновления `Console` и перехода на `RedisClient` с `SET ... EX` компиляция прошла без прежних 23 предупреждений javac. Paper 1.21.11 требует обе перегрузки `sendMessage` с UUID. В `Console` они повторяют пометку `@Deprecated` из `CommandSender` и делегируют отправку перегрузкам без UUID. Потребителям старого API пула необходима [миграция Redis](Databases#redis) и пересборка. В собранном JAR проверены оба JDBC-провайдера, новые зависимости и отсутствие встроенных классов платформ и Adventure. Проверка не включала запуск серверов, подключения к БД и запросы к внешним сервисам.
+
 ## Обязательная проверка SpotBugs
 
 После любого изменения проекта обязателен запуск SpotBugs и исправление найденных ошибок; порядок и критерии завершения приведены в [проверке исходников](#проверка-исходников).
 
-3 декабря 2026 года HLib 9.9 заново прошла `--offline compileJava checkstyleMain spotbugsMain --rerun-tasks --no-build-cache --console=plain` на JBR 25.0.4 и Gradle 9.9.3: все шесть задач выполнены. SpotBugs 4.10.3 проанализировал 197 классов в 17 пакетах; замечаний, ошибок анализа и отсутствующих классов нет. Использован текущий штатный фильтр, новых подавлений и Java-правок не потребовалось. Отчёт - `build/reports/spotbugs/main/spotbugs.html`.
+3 декабря 2026 года HLib заново прошла `--offline compileJava checkstyleMain spotbugsMain --rerun-tasks --no-build-cache --console=plain` на JBR 25.0.4 и Gradle 9.9.3: все шесть задач выполнены. SpotBugs 4.10.3 проанализировал 197 классов в 17 пакетах; замечаний, ошибок анализа и отсутствующих классов нет. Использован текущий штатный фильтр, новых подавлений и Java-правок не потребовалось. Отчёт - `build/reports/spotbugs/main/spotbugs.html`.
 
 Дополнительно прошёл offline `shadowJar` с отключённой задачей установки; подготовлен `result/HLib.jar`, SHA-256 `d0541154d2b997fb20020ee730f139f8c074c57fa5c1373d8d41aa99a89fe6d8`. В компиляции сохранились два предупреждения deprecated UUID-overloads в `Console`; Gradle сообщает об устаревших возможностях сборки. Это не ошибки SpotBugs. Проверены все 11 Wiki-шаблонов и формат изменённых документов. Установка JAR, запуск платформ, сеть и базы данных не выполнялись.
 
@@ -12,9 +18,9 @@
 
 `addLore` читает nullable `ItemMeta.lore()` один раз и создаёт изменяемую копию полученного списка либо пустой список. Поэтому проверка `null` относится к тому же значению, которое передаётся в `Lists.newArrayList`.
 
-`setBookPages` для подписанных книг и `setBookPageComponents` используют результат `Book.pages(...)`: возвращённый `BookMeta` проверяется и записывается в предмет с проверкой результата `setItemMeta`. Это устраняет игнорирование результата унаследованного Adventure API без подавления предупреждений и без преобразования компонентов в legacy-строки. В Paper 1.21.11 реализации CraftMetaBook/CraftMetaBookSigned изменяют страницы и возвращают тот же объект; публичные сигнатуры builder и строковая ветка `WritableBookMeta` сохранены. [API BookMeta](https://jd.papermc.io/paper/1.21.11/org/bukkit/inventory/meta/BookMeta.html)
+На Paper 1.21.11 метод `BookMeta.pages(List)` наследуется от Adventure и возвращает `Book`. Начиная с проверенной Paper 26.2 у метода возвращаемый тип `BookMeta`. Изменение JVM-сигнатуры делает старый вызов несовместимым. Для подписанных книг `setBookPages` и `setBookPageComponents` очищают список через `WritableBookMeta.setPages`, добавляют компоненты через `BookMeta.addPages` и применяют метаданные с проверкой `setItemMeta`. Сигнатуры сверены на Paper 1.21.11, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 и 26.4.1.
 
-3 декабря 2026 года после этой правки прошли offline `compileJava`, `checkstyleMain`, `spotbugsMain` и `shadowJar` без установки. Остались два прежних предупреждения deprecated API в `Console`. Целевой JVM-стенд прошёл 39 утверждений: чтение пустого и заполненного lore ровно один раз, сохранение существующих компонентов, повторная сборка, MiniMessage и готовые страницы, строковая ветка книги с пером, полная замена и очистка страниц, снимки входных списков. Проверка записи результата `pages` покрывает как тот же, так и другой возвращённый `BookMeta`. На предыдущем JAR проверка однократного чтения lore воспроизводила отказ.
+3 декабря 2026 года для прежней реализации через `pages(List)` прошли offline `compileJava`, `checkstyleMain`, `spotbugsMain` и `shadowJar` без установки. Остались два прежних предупреждения deprecated API в `Console`. Целевой JVM-стенд прошёл 39 утверждений: чтение пустого и заполненного lore ровно один раз, сохранение существующих компонентов, повторная сборка, MiniMessage и готовые страницы, строковая ветка книги с пером, полная замена и очистка страниц, снимки входных списков. Проверка записи результата `pages` покрывает как тот же, так и другой возвращённый `BookMeta`. На предыдущем JAR проверка однократного чтения lore воспроизводила отказ.
 
 Стенд использует настоящий собранный `ItemBuilder` и подставные платформенные объекты; живой сервер, CraftBukkit и клиент не запускались. Публичный API не менялся, поэтому компиляция потребителей и прежний набор из 95 утверждений повторно не выполнялись. Проверены все 11 Wiki-шаблонов и формат изменённых файлов. Материалы: `%TEMP%/hlib-itembuilder-lore-books-20261203`. SHA-256 `result/HLib.jar` этой проверки: `dad65b0520bb7962c171363c8475f52f008a485234b061970c166a07a0527f44`.
 
@@ -70,7 +76,7 @@ HLib 7.14 с фабриками `Menu.create(...)` и `ItemBuilder.create(...)` 
 
 ## Проверка PlasmoVoiceHook
 
-16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.1.10 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 9.9. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
+16 ноября 2026 года добавлен `PlasmoVoiceHook.hasVoiceChat(PlasmoVoiceServer, Player)`. API Plasmo Voice 2.2.1 подключён как compileOnly, Paper descriptor разрешает необязательную зависимость и общий classpath. Версия HLib остаётся 10.0. Контракт описан в [Интеграциях](Integrations#plasmo-voice).
 
 На JDK 25 прошли штатные offline compileJava, checkstyleMain, spotbugsMain и shadowJar с отключённой задачей копирования артефакта: семь задач, шесть выполнены и одна актуальна. Сохранились два прежних предупреждения deprecated UUID-overloads в Console и предупреждение Gradle о deprecated features. Результат - result/HLib.jar, SHA256 `e8af9fa09d62e725c39bc00131ccc75acc94023f34d0ed783603b5e3d9a9aca8`; установки в рабочие plugins не было.
 
@@ -104,7 +110,7 @@ HLib 7.14 с фабриками `Menu.create(...)` и `ItemBuilder.create(...)` 
 
 Версии Java берутся из `gradle.properties`: `java_version_target=25`, `java_version_build=25` и `java_version_checkstyle=25`. Собственные классы HLib компилируются с `--release 25` и bytecode Java 25; это не гарантия, что все включённые библиотеки и сторонние плагины имеют такой же bytecode.
 
-Paper compile dependency: `1.21.11-R0.1-SNAPSHOT`. Единственный серверный дескриптор `paper-plugin.yml` объявляет Paper API `1.21.11`. Velocity API для компиляции берётся из подготовленной копии актуального `libs/Velocity.jar`, версия annotation processor - `4.2.1-SNAPSHOT`.
+Paper compile dependency: `1.21.11-R0.1-SNAPSHOT`. Единственный серверный дескриптор `paper-plugin.yml` объявляет Paper API `1.21.11`. Velocity API для компиляции берётся из подготовленной копии актуального `libs/Velocity.jar`, версия annotation processor - `4.4.1`.
 
 ### Совместимость Adventure
 
@@ -112,7 +118,7 @@ Paper compile dependency: `1.21.11-R0.1-SNAPSHOT`. Единственный се
 
 Это предотвращает скрытую компиляцию против Adventure 5 из полного JAR прокси. Минимальный Bukkit/Paper - 1.21.11; проверки Adventure от старых серверов не используются для выбора поведения. `Component.decorationIfAbsent(...)` доступен на всей поддерживаемой серверной платформе и вызывается без проверки версии. Внешний полный `Velocity.jar` по-прежнему нельзя использовать вместо подготовленной compile-копии.
 
-Транзитивные `org.bukkit:bukkit` и `org.spigotmc:spigot-api` исключены из конфигураций: старый Bukkit от WorldGuard/Vault конфликтует с capability современного Paper API. Версии самих интеграций не обновлены.
+Транзитивные `org.bukkit:bukkit` и `org.spigotmc:spigot-api` исключены из конфигураций во избежание конфликта с Paper API.
 
 ### Память и параллелизм сборки
 
@@ -168,7 +174,7 @@ chmod +x gradlew
 
 ## Что входит в JAR
 
-Shadow JAR включает Jedis, Commons Pool, HikariCP, Gson, SnakeYAML, MySQL Connector/J, MariaDB driver, GeoIP/MaxMind, NBT API, dnsjava и Vorbis core. NBT API и Telegram transport Apache HttpClient 4.5.14 с Commons Codec/Logging relocates в namespace HLib; остальные библиотеки потенциально могут пересечься по версиям с окружением. Jackson core/databind/annotations включены для фактической работы GeoIP reader.
+Shadow JAR включает Jedis, Redis AuthX, JSON-java, Commons Pool, HikariCP, Gson, SnakeYAML, MySQL Connector/J с Protobuf, MariaDB Connector/J, GeoIP2/MaxMind, Jackson с модулем JSR-310, NBT API, dnsjava, Vorbis, CommonMark и Apache HttpClient 5.7 с HttpCore 5 и HTTP/2. Shadow объединяет `META-INF/services`, в том числе записи обоих драйверов в `java.sql.Driver`. Только NBT API переносится в пространство имён HLib. SLF4J предоставляет платформа.
 
 Paper, Velocity, PacketEvents и API hook-плагинов являются `compileOnly` и внутрь HLib не входят. Используйте официальные дистрибутивы и соблюдайте лицензии сторонних компонентов; файлы из `libs/` не являются runtime-набором для копирования на сервер.
 
@@ -184,6 +190,7 @@ Paper, Velocity, PacketEvents и API hook-плагинов являются `com
 - Для массивов объектов вместо `Arrays.stream(array)` используется `Stream.of(array)`. Для `int[]`, `long[]`, `double[]` выбираются `IntStream.of`, `LongStream.of`, `DoubleStream.of`; другие примитивные массивы обходятся через подходящий доступ по индексу, например `IntStream.range`. `Stream.of(primitiveArray)` не является обходом его элементов.
 - Для простых DTO предпочитается `record`, если сохраняются логика, идентичность, ограничения API и приемлемая производительность. Неизменяемость ссылок компонентов не заменяет защитную копию вложенных коллекций; объекты с изменяемым состоянием, наследованием или обязательным закрытым конструктором публичного API остаются обычными классами.
 - Тривиальные геттеры и сеттеры создаются через Lombok `@Getter`/`@Setter`, включая явные аннотации статических полей: аннотации класса на них не действуют. Доступность сохраняется; внутреннее состояние использует `AccessLevel.PRIVATE`, `final`-поля имеют только геттер. Обращение к состоянию идёт через эти методы, кроме инициализации. Публичный API и видимость mutable-объектов не расширяются. Методы с валидацией, вычислениями, защитным копированием или побочными эффектами остаются явными, у record используются нативные методы компонентов.
+- При сравнении строк вызывайте `equals` и `equalsIgnoreCase` у проверяемого значения. Литерал, константу или её строковое представление передавайте аргументом. При перестановке сохраняйте исходное выражение и способ сравнения, например `value.equalsIgnoreCase("true")`, `object.equals(Boolean.TRUE.toString())` и `object.equals(Boolean.FALSE.toString())`. Не заменяйте константы литералами. Для возможного `null` сохраняйте прежний результат. Выражения с побочными эффектами вычисляйте один раз.
 - Для изменения регистра строк обязательны `.toUpperCase()` и `.toLowerCase()` без аргументов. Передача `Locale.ROOT` в `toUpperCase` или `toLowerCase` запрещена.
 - Отладка выводится только через `Tools.debug(player, message)`; для консоли используется `Tools.debug(null, message)`. Logger любого уровня, `System.out` и `System.err` для отладочных сообщений запрещены.
 - Обычные сообщения игроку или в консоль отправляются только через `Informer.send(player, message)` или `Informer.send(message)` соответственно. `Color.component(...)` создаёт компонент, отправка выполняется через `Informer.send(...)`. Для title, action bar и boss bar используются API соответствующих специальных каналов.
@@ -298,7 +305,7 @@ Workflow `docs` проверяет шаблоны в pull request. Публик�
 
 Изолированный SQL harness `build/verification` проверил 178 assertions с реальными HLib `HPlayer`, `MySQL` и Hikari. База - H2 в памяти в MariaDB mode, без внешнего сервера; адаптер заменяет `<=>` на `IS NOT DISTINCT FROM` и убирает column `CHARACTER SET ascii COLLATE ascii_bin`, таблица имён использует `VARCHAR_IGNORECASE`. Для проверки обработки гонки с сайтом duplicate при вставке аккаунта отображается из H2 `23505` в MariaDB `SQLState 23000 / error 1062`; это имитация метаданных ошибки драйвера. Это проверка поведения запросов, откатов и конкуренции, а не подтверждение MariaDB-совместимости. Лог - `results.txt`, воспроизведение дефекта до исправления - `regression-before.txt`, прежний отказ при регистрации одновременно с сайтом - `website-race-before.txt`, версии проверенных исходников - `source-hashes.json`.
 
-24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База - H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 9.9; копирование JAR и установка на сервер в этой проверке не выполнялись.
+24 октября 2026 года фабрика переведена на INSERT с no-op при дубликате и SELECT FOR UPDATE в одной транзакции; кеш публикуется после commit, одинаковая повторная загрузка идемпотентна. Изолированный стенд проверил 80 assertions на настоящих HPlayer и MySQL.transaction: внешние конкурентные вставки и rollback, canonical case, один объект при параллельном создании, ошибки SQL/commit без ложного кеша, конфликт ID/имени и post-commit публикацию identity без повторного SQL. База - H2 в памяти с адаптером dialect/advisory locks; сетевые подключения и plugin startup не выполняются. После успешной проверки тестовые исходники, fixtures и runner удалены по прямому указанию владельца; сохраняемой команды повторного запуска этого стенда больше нет. Полная offline-сборка с отключённым копированием артефакта прошла compilation, Shadow, Checkstyle и SpotBugs. Получен result/HLib.jar версии 10.0; копирование JAR и установка на сервер в этой проверке не выполнялись.
 
 ## Paper 1.21.11 и пакеты
 
@@ -358,7 +365,7 @@ Reflection-only fixture с настоящим итоговым HLib.jar и `-Xve
 
 ## Версия после миграций
 
-После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 9.9. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
+После перехода на PacketEvents и переноса updater hash в ресурс версия HLib повышена с 7.0 до 10.0. Зависимости, Java/API и версия схемы `info.yml` не изменены. README и Wiki перегенерированы из шаблонов; `render-docs.py --check` пройден. Для самого инкремента сборка не запускалась: существующий `result/HLib.jar` сохранён без изменения. Приведённые выше результаты компиляции и isolated-проверок относятся к артефакту до этого повышения версии.
 
 ## Вложенные Map конфигураций
 

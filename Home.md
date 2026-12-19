@@ -2,7 +2,7 @@
 
 HLib - публичная библиотека-плагин с общим API для разработчиков Minecraft-плагинов. Она предоставляет готовые решения для текста, задач, конфигураций, предметов, баз данных, сторонних плагинов и PacketEvents без необходимости копировать одинаковый код между проектами.
 
-Текущая версия: **9.9** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
+Текущая версия: **10.0** · [Скачать HLib.jar](https://github.com/deHasher/HLib/releases/latest/download/HLib.jar) · [Исходный код](https://github.com/deHasher/HLib)
 
 ## С чего начать
 
@@ -33,13 +33,13 @@ HLib - публичная библиотека-плагин с общим API д
 
 ## Поддерживаемая основа
 
-| Компонент | Фактическая конфигурация версии 9.9 |
+| Компонент | Фактическая конфигурация версии 10.0 |
 |---|---|
 | Java | собственные классы: bytecode 25; сборка: JDK 25 |
 | Checkstyle при полном `build` | JDK 25 |
 | Paper compile classpath | API `1.21.11-R0.1-SNAPSHOT` |
 | Paper | `paper-plugin.yml` объявляет API 1.21.11 |
-| Velocity | annotation processor `4.2.1-SNAPSHOT`; compile API из `libs/Velocity.jar` |
+| Velocity | annotation processor `4.4.1`; compile API из `libs/Velocity.jar` |
 
 Один `HLib.jar` содержит `paper-plugin.yml` и metadata Velocity. Paper descriptor требует API 1.21.11; пакетные функции используют отдельный PacketEvents 2.15.1. Старые Bukkit/Paper не поддерживаются. Java для запуска выбирайте по требованиям сервера и его плагинов.
 

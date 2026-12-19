@@ -50,12 +50,13 @@ HLib сохраняет PacketEvents необязательным в своём 
 
 | API | Версия |
 |---|---|
-| PlaceholderAPI | `2.11.6` |
-| Plasmo Voice | `2.1.10` |
+| PlaceholderAPI | `2.12.3` |
+| Plasmo Voice | `2.2.1` |
 | Vault | `1.7.1` |
-| LuckPerms | `5.4` |
-| WorldGuard | `7.0.0` |
-| LibsDisguises | `11.0.13` |
+| LuckPerms | `5.5` |
+| WorldEdit | `7.4.6` |
+| WorldGuard | `7.0.22` |
+| LibsDisguises | `26.12.15` |
 | PacketEvents | `2.15.1` |
 | spark | `0.1-SNAPSHOT` |
 
@@ -69,7 +70,7 @@ HLib сохраняет PacketEvents необязательным в своём 
 boolean connected = PlasmoVoiceHook.hasVoiceChat(voiceServer, player);
 ```
 
-При null в любом аргументе, offline-игроке или отсутствии голосового игрока возвращается false. Иначе метод находит игрока по исходному UUID и возвращает `VoicePlayer.hasVoiceChat()` без кэширования. В API 2.1.10 это наличие UDP-соединения: установленного мода без подключения недостаточно. Выключенный звук, громкость и mute микрофона метод не проверяет. Вызов синхронный и сам не переключает поток; из Bukkit-обработчиков вызывайте его в основном потоке.
+При null в любом аргументе, offline-игроке или отсутствии голосового игрока возвращается false. Иначе метод находит игрока по исходному UUID и возвращает `VoicePlayer.hasVoiceChat()` без кэширования. В API 2.2.1 это наличие UDP-соединения: установленного мода без подключения недостаточно. Выключенный звук, громкость и mute микрофона метод не проверяет. Вызов синхронный и сам не переключает поток; из Bukkit-обработчиков вызывайте его в основном потоке.
 
 `SPEAK_PERMISSION` сохраняет значение `pv.activation.*`. Загрузка hook-класса и чтение этой константы не требуют классов Plasmo Voice; типизированный метод предназначен для работы с установленным серверным API. Зависимость `su.plo.voice.api:server` подключена как compileOnly, внутрь JAR не включается. Paper descriptor объявляет PlasmoVoice необязательным, с load BEFORE и join-classpath true.
 
@@ -77,7 +78,9 @@ boolean connected = PlasmoVoiceHook.hasVoiceChat(voiceServer, player);
 
 ## Telegram
 
-HLib 6.25 предоставляет `net.dehasher.hlib.TelegramClient` с конструктором `TelegramClient(String token)`, методом `JsonObject execute(String method, JsonObject payload) throws IOException` и `close()`. Метод синхронно отправляет JSON POST к официальному Bot API и возвращает полный envelope, включая `ok: false`, `error_code` и `parameters.retry_after`.
+HLib предоставляет `net.dehasher.hlib.client.TelegramClient` с конструктором `TelegramClient(String token)`, методом `JsonObject execute(String method, JsonObject payload) throws IOException` и `close()`. Метод синхронно отправляет JSON POST к официальному Bot API и возвращает полный envelope, включая `ok: false`, `error_code` и `parameters.retry_after`.
+
+`TelegramClient` и `net.dehasher.hlib.client.VKClient` используют [Apache HttpClient 5](https://hc.apache.org/httpcomponents-client-5.6.x/migration-guide/migration-to-classic.html) версии 5.7. Клиенты обрабатывают ответ внутри callback и отменяют запрос по истечении срока или при закрытии. Для VK сохранены проверка HTTP 200 и предел ответа 2 MiB. В режиме SOCKS соединение с прокси и передача имени назначения происходят до штатного TLS-рукопожатия HttpClient. При обновлении HttpClient проверяйте `setDetachedSocketFactory`, отмеченный в версии 5.7 как внутренний API.
 
 Один клиент допускает до четырёх параллельных запросов, поэтому long polling не блокирует отправку уведомления. Лимиты: соединение и ожидание connection pool - 10 секунд, чтение - 30 секунд, весь запрос - 45 секунд, ответ - 4 MiB. Автоматические повторы, redirects и cookies выключены. HTTP CONNECT поддерживает scoped proxy credentials без JVM-флагов, SOCKS4a/SOCKS5 передают имя конечного хоста прокси. TLS использует стандартную проверку сертификата и hostname. Глобальные proxy properties и `Authenticator` не меняются.
 

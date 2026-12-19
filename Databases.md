@@ -4,17 +4,19 @@ HLib включает HikariCP, MySQL Connector/J, MariaDB driver, Jedis и Comm
 
 | Библиотека | Версия в сборке |
 |---|---|
-| HikariCP | `4.0.3` |
-| MySQL Connector/J | `8.0.31` |
-| MariaDB Connector/J | `3.1.4` |
-| Jedis | `4.2.2` |
-| Commons Pool | `2.11.1` |
+| HikariCP | `7.1.0` |
+| MySQL Connector/J | `26.10.0` |
+| MariaDB Connector/J | `4.0.0` |
+| Jedis | `8.1.0` |
+| Commons Pool | `2.13.1` |
 
 Все DB-вызовы HLib синхронные. Планирование вне main thread - ответственность вызывающего кода.
 
 HLib сам не открывает SQL- или Redis-подключения. Их создаёт и настраивает использующий библиотеку плагин; для обычных утилит база данных не нужна.
 
 ## MySQL и MariaDB
+
+[MariaDB Connector/J 4.0](https://mariadb.com/resources/blog/whats-new-in-mariadb-connector-j-4-0/) по умолчанию использует `sslMode=verify-full`. Серверу требуется TLS с проверяемым сертификатом. MariaDB Server 11.4+ поддерживает автоматическую проверку через обмен при аутентификации. Для более ранних серверов с собственным сертификатом задайте доверие к нему через `serverSslCert`. HLib сохраняет параметры JDBC URL и не отключает проверку TLS.
 
 ### Создание пула
 
@@ -160,7 +162,7 @@ long purchaseId = mysql.transaction(transaction -> {
 
 ## Транзакция под именованной блокировкой
 
-HLib `9.9` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
+HLib `10.0` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
 
 ```java
 mysql.lockedTransaction("example:registration", 5, transaction -> {
@@ -238,18 +240,19 @@ Cooldowner.initMySQL();
 ```java
 Redis redis = new Redis("127.0.0.1:6379", "");
 
-try (Jedis jedis = redis.getPool().getResource()) {
-	String pong = jedis.ping();
-
-	if (!"PONG".equals(pong)) {
-		throw new IllegalStateException("Redis не ответил PONG");
-	}
+try {
+	String response = redis.getClient().ping();
+	if (response == null || !response.equals("PONG")) throw new IllegalStateException("Redis не ответил PONG");
+	Tools.setRedisInstance(redis);
+} catch (RuntimeException exception) {
+	redis.shutdown();
+	throw exception;
 }
-
-Tools.setRedisInstance(redis);
 ```
 
-Constructor не проверяет соединение. Выполните `PING` самостоятельно. IPv6-адреса текущим parser не поддерживаются.
+В версии 10.0 вместо `getPool()` и `getPoolDefault()` используйте `getClient()` и пересоберите потребителей. Это один экземпляр `RedisClient` на объект `Redis`. Клиент сам берёт соединение из пула и возвращает его после команды. Его нельзя закрывать через try-with-resources на каждую операцию. За закрытие отвечает `Redis.shutdown()`.
+
+Jedis может открыть соединение при создании клиента, чтобы определить протокол. Для явной проверки доступности выполните `PING`. Таймауты соединения и чтения по-прежнему равны нулю, пустой пароль отключает аутентификацию. IPv6-адреса текущий разбор адреса не поддерживает. Для ключей с TTL используйте `redis.getClient().set(key, value, SetParams.setParams().ex(seconds))`.
 
 ### Publish
 
@@ -261,21 +264,17 @@ Scheduler.doAsync(() -> redis.publish("example:updates", "reload"));
 
 ### Subscribe
 
-`Jedis.subscribe` блокирует поток до unsubscribe. Используйте отдельный executor, а не main thread и не общий короткоживущий task.
+`RedisClient.subscribe` занимает одно соединение из пула и блокирует поток до отписки. Используйте отдельный executor, а не main thread и не общий короткоживущий task.
 
 ```java
 ExecutorService subscriberExecutor = Executors.newSingleThreadExecutor();
 
-subscriberExecutor.execute(() -> {
-	try (Jedis jedis = redis.getPool().getResource()) {
-		jedis.subscribe(new Redis.PubSub() {
-			@Override
-			public void onMessage(String channel, String message) {
-				Informer.send(channel + ": " + message);
-			}
-		}, "example:updates");
+subscriberExecutor.execute(() -> redis.getClient().subscribe(new Redis.PubSub() {
+	@Override
+	public void onMessage(String channel, String message) {
+		Informer.send(channel + ": " + message);
 	}
-});
+}, "example:updates"));
 ```
 
 При shutdown вызовите:
