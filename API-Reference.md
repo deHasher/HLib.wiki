@@ -1,6 +1,6 @@
 # Каталог API
 
-Ниже перечислены общие API-классы HLib `10.2`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
+Ниже перечислены общие API-классы HLib `10.3`. Каталог помогает быстро найти нужный класс, но не заменяет тематические страницы с примерами.
 
 Обозначения:
 
@@ -160,7 +160,7 @@
 | `BotSentryHook`      | BotSentry                   | Добавление IP в whitelist                                                                                                                |
 | `ChunkyBorderHook`   | ChunkyBorder                | Чтение центра и размера границы из `borders.json`                                                                                        |
 | `CMIHook`            | CMI и CMILib                | Пользователи, vanish, god mode, speed, metadata                                                                                          |
-| `EmoteCraftHook`     | Emotecraft                  | Запуск и остановка анимаций                                                                                                              |
+| `EmoteCraftHook`     | Emotecraft                  | Поиск `Animation`, запуск, остановка, проверка клиента и перезагрузка эмоций. [Примеры](Integrations#emotecraft)                         |
 | `LibsDisguisesHook`  | LibsDisguises               | Проверка и снятие disguise                                                                                                               |
 | `LuckPermsHook`      | LuckPerms                   | Prefix/suffix, права, группы, expiry и проверка прав офлайн через `permissions(name)`                                                    |
 | `NexoHook`           | Nexo                        | Custom items, модели, permission и YAML item config                                                                                      |

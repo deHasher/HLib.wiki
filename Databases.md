@@ -182,7 +182,7 @@ public record Purchases(MySQL mysql) {
 
 ## Транзакция под именованной блокировкой
 
-HLib `10.2` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
+HLib `10.3` добавляет `mysql.lockedTransaction(lockName, timeoutSeconds, callback)`. API получает MySQL/MariaDB `GET_LOCK` на том же выделенном connection **до** callback и освобождает `RELEASE_LOCK` во внешнем finally **после** commit либо rollback. Это подходит для общей квоты, которую одновременно применяют несколько сервисов.
 
 ```java
 import net.dehasher.hlib.database.MySQL;
